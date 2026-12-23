@@ -1,0 +1,23 @@
+{
+ "fixture": "m11-optimizador-registro",
+ "fecha": "2026-12-23",
+ "optimizador": "MIPROv2 (auto='light', demos pequeñas, semilla 9)",
+ "modelo": "gpt-6-luna",
+ "conjuntos": {
+  "train": 6,
+  "dev": 6,
+  "test": 6
+ },
+ "llamadas": 74,
+ "tokens_entrada": 58815,
+ "tokens_salida": 11367,
+ "minutos_optimizacion": 0.0,
+ "metrica_antes": "dev 0.83 · test 0.89",
+ "metrica_despues": "dev 0.83 · test 0.89",
+ "metrica_nota": "fracción de criterios superados por caso (decisión, categoría y fuente)",
+ "errores": 0,
+ "programa_optimizado": "fixtures/m11-programa-optimizado.json",
+ "nota": "Si antes y después coinciden, el optimizador no mejoró en dev/test; se conserva la medida, no la mejora.",
+ "instruccion_antes": "Clasifica una consulta de Brújula y decide según los documentos dados.",
+ "instruccion_despues": "Clasifica una consulta de Brújula y decide según los documentos dados."
+}

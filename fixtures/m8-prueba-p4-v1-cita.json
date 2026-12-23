@@ -1,0 +1,52 @@
+{
+  "fixture": "m8-prueba-p4-v1-cita",
+  "creado": "2026-12-23",
+  "modelo": "gpt-6-luna",
+  "prompt_sha": "02d9dd27f906",
+  "esquema_sha": "318491eb538c",
+  "latencia_seg": 1.73,
+  "respuesta": {
+    "status": "completed",
+    "model": "gpt-6-luna",
+    "output": [
+      {
+        "content": [],
+        "id": "rs_09d688e786e62139006b2b8e2229b087d29091643dba4be06e",
+        "summary": [],
+        "type": "reasoning"
+      },
+      {
+        "content": [
+          {
+            "annotations": [],
+            "logprobs": [],
+            "text": "{\"categoria\":\"presupuesto\",\"decision\":\"informar\",\"fuente\":\"Presupuesto de transporte · Sierra Cargo — Aviso de baja\",\"cita\":\"Aviso de baja | 90 días antes de la renovación\",\"respuesta\":\"Para dar de baja el servicio de Sierra Cargo, hay que avisar con 90 días de antelación a la renovación.\"}",
+            "type": "output_text"
+          }
+        ],
+        "id": "msg_09d688e786e62139006b2b8e22392887d2a7f919f37d8c293b",
+        "phase": "final_answer",
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+      }
+    ],
+    "usage": {
+      "input_tokens": 714,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 115,
+      "output_tokens_details": {
+        "reasoning_tokens": 31
+      },
+      "total_tokens": 829
+    },
+    "incomplete_details": null
+  }
+}

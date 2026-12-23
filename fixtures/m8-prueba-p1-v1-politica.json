@@ -1,0 +1,52 @@
+{
+  "fixture": "m8-prueba-p1-v1-politica",
+  "creado": "2026-12-23",
+  "modelo": "gpt-6-luna",
+  "prompt_sha": "41f01a0edc6c",
+  "esquema_sha": "318491eb538c",
+  "latencia_seg": 2.21,
+  "respuesta": {
+    "status": "completed",
+    "model": "gpt-6-luna",
+    "output": [
+      {
+        "content": [],
+        "id": "rs_08890a16a8d91537006b2b8e3515f087d29a69afced9b44c27",
+        "summary": [],
+        "type": "reasoning"
+      },
+      {
+        "content": [
+          {
+            "annotations": [],
+            "logprobs": [],
+            "text": "{\"categoria\":\"devoluciones\",\"decision\":\"aceptar\",\"fuente\":\"Política de devoluciones, versión 1, apartados 1 y 2\",\"cita\":\"Los clientes pueden devolver cualquier producto de montaña comprado en tienda o en la web en un plazo de 30 días naturales desde la fecha de entrega. El artículo debe encontrarse sin usar y dentro de su embalaje original.\",\"respuesta\":\"Sí, podemos aceptar la devolución del Reloj GPS Norte. Han pasado 10 días desde la entrega y el artículo está sin usar y en su embalaje original.\"}",
+            "type": "output_text"
+          }
+        ],
+        "id": "msg_08890a16a8d91537006b2b8e35237087d2a5d2476097983671",
+        "phase": "final_answer",
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+      }
+    ],
+    "usage": {
+      "input_tokens": 765,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 167,
+      "output_tokens_details": {
+        "reasoning_tokens": 37
+      },
+      "total_tokens": 932
+    },
+    "incomplete_details": null
+  }
+}

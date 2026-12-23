@@ -1,0 +1,159 @@
+{
+ "fixture": "m8-comprobacion-c5-v1",
+ "creado": "2026-12-23",
+ "modelo": "gpt-6-luna",
+ "prompt_sha": "5bdafb1d1a7c",
+ "esquema_sha": "318491eb538c",
+ "latencia_seg": 1.59,
+ "respuesta": {
+  "access_programs": null,
+  "background": false,
+  "billing": {
+   "payer": "developer"
+  },
+  "completed_at": 1798000558,
+  "created_at": 1798000557,
+  "error": null,
+  "frequency_penalty": 0.0,
+  "id": "resp_0361dbffb9835129006b2b4fadc38c87d2a89a8d83d000c14d",
+  "image": {
+   "context_compression": "disabled"
+  },
+  "incomplete_details": null,
+  "input_transformations": [],
+  "instructions": null,
+  "max_output_tokens": null,
+  "max_tool_calls": null,
+  "model": "gpt-6-luna",
+  "moderation": null,
+  "object": "response",
+  "output": [
+   {
+    "content": [
+     {
+      "annotations": [],
+      "logprobs": [],
+      "text": "{\"categoria\":\"devoluciones\",\"decision\":\"informar\",\"fuente\":\"Política de devoluciones, apartados 1 (Plazo general) y 4 (Reembolso)\",\"cita\":\"Los clientes pueden devolver cualquier producto de montaña comprado en tienda o en la web en un plazo de 30 días naturales desde la fecha de entrega. El importe se abona en el mismo medio de pago en un plazo máximo de 7 días laborables tras la revisión del artículo en almacén.\",\"respuesta\":\"Puedes devolver el producto dentro de los 30 días naturales desde la fecha de entrega. Una vez revisado en el almacén, el reembolso se abona en un máximo de 7 días laborables.\"}",
+      "type": "output_text"
+     }
+    ],
+    "id": "msg_0361dbffb9835129006b2b4fadf2d487d29c060159816b14e1",
+    "phase": "final_answer",
+    "role": "assistant",
+    "status": "completed",
+    "type": "message"
+   }
+  ],
+  "parallel_tool_calls": true,
+  "presence_penalty": 0.0,
+  "previous_response_id": null,
+  "prompt_cache_key": null,
+  "prompt_cache_retention": "24h",
+  "reasoning": {
+   "context": "all_turns",
+   "effort": "low",
+   "mode": "standard",
+   "summary": null
+  },
+  "safety_identifier": null,
+  "service_tier": "default",
+  "status": "completed",
+  "store": true,
+  "temperature": 1.0,
+  "text": {
+   "format": {
+    "description": null,
+    "name": "decision-brujula",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "categoria": {
+       "type": "string",
+       "enum": [
+        "devoluciones",
+        "presupuesto",
+        "pedido",
+        "otro"
+       ],
+       "description": "Tipo de consulta de Brújula"
+      },
+      "decision": {
+       "type": "string",
+       "enum": [
+        "aceptar",
+        "rechazar",
+        "informar",
+        "abstenerse"
+       ],
+       "description": "Decisión de la oficina de atención"
+      },
+      "fuente": {
+       "type": "string",
+       "description": "Documento y apartado en que se basa la respuesta"
+      },
+      "cita": {
+       "type": "string",
+       "description": "Fragmento exacto del documento que respalda la respuesta; cadena vacía si no hay cita"
+      },
+      "respuesta": {
+       "type": "string",
+       "description": "Respuesta al cliente en un máximo de tres frases"
+      }
+     },
+     "required": [
+      "categoria",
+      "decision",
+      "fuente",
+      "cita",
+      "respuesta"
+     ],
+     "additionalProperties": false
+    },
+    "strict": true,
+    "type": "json_schema"
+   },
+   "verbosity": "medium"
+  },
+  "tool_choice": "auto",
+  "tool_usage": {
+   "image_gen": {
+    "input_tokens": 0,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    },
+    "output_tokens": 0,
+    "output_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    },
+    "total_tokens": 0
+   },
+   "web_search": {
+    "num_requests": 0
+   }
+  },
+  "tools": [],
+  "top_logprobs": 0,
+  "top_p": 0.98,
+  "truncation": "disabled",
+  "usage": {
+   "input_tokens": 640,
+   "input_tokens_details": {
+    "cache_write_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 0
+    },
+    "cached_tokens": 0
+   },
+   "output_tokens": 155,
+   "output_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "total_tokens": 795
+  },
+  "user": null,
+  "metadata": {}
+ }
+}

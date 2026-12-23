@@ -1,0 +1,165 @@
+{
+ "fixture": "m8-prueba-p4-v2",
+ "creado": "2026-12-23",
+ "modelo": "gpt-6-luna",
+ "prompt_sha": "5252d1cc18e6",
+ "esquema_sha": "318491eb538c",
+ "latencia_seg": 1.31,
+ "respuesta": {
+  "access_programs": null,
+  "background": false,
+  "billing": {
+   "payer": "developer"
+  },
+  "completed_at": 1798000570,
+  "created_at": 1798000569,
+  "error": null,
+  "frequency_penalty": 0.0,
+  "id": "resp_0c4606e16e9d7a57006b2b4fb96aac87d282973e32e2667386",
+  "image": {
+   "context_compression": "disabled"
+  },
+  "incomplete_details": null,
+  "input_transformations": [],
+  "instructions": null,
+  "max_output_tokens": null,
+  "max_tool_calls": null,
+  "model": "gpt-6-luna",
+  "moderation": null,
+  "object": "response",
+  "output": [
+   {
+    "content": [],
+    "id": "rs_0c4606e16e9d7a57006b2b4fb9b3f087d2b002e6075b346b98",
+    "summary": [],
+    "type": "reasoning"
+   },
+   {
+    "content": [
+     {
+      "annotations": [],
+      "logprobs": [],
+      "text": "{\"categoria\":\"presupuesto\",\"decision\":\"informar\",\"fuente\":\"Presupuesto de transporte · Sierra Cargo, apartado «Aviso de baja»\",\"cita\":\"Aviso de baja | 90 días antes de la renovación\",\"respuesta\":\"Hay que avisar con 90 días de antelación a la renovación.\"}",
+      "type": "output_text"
+     }
+    ],
+    "id": "msg_0c4606e16e9d7a57006b2b4fb9befc87d28951759d0a331562",
+    "phase": "final_answer",
+    "role": "assistant",
+    "status": "completed",
+    "type": "message"
+   }
+  ],
+  "parallel_tool_calls": true,
+  "presence_penalty": 0.0,
+  "previous_response_id": null,
+  "prompt_cache_key": null,
+  "prompt_cache_retention": "24h",
+  "reasoning": {
+   "context": "all_turns",
+   "effort": "low",
+   "mode": "standard",
+   "summary": null
+  },
+  "safety_identifier": null,
+  "service_tier": "default",
+  "status": "completed",
+  "store": true,
+  "temperature": 1.0,
+  "text": {
+   "format": {
+    "description": null,
+    "name": "decision-brujula",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "categoria": {
+       "type": "string",
+       "enum": [
+        "devoluciones",
+        "presupuesto",
+        "pedido",
+        "otro"
+       ],
+       "description": "Tipo de consulta de Brújula"
+      },
+      "decision": {
+       "type": "string",
+       "enum": [
+        "aceptar",
+        "rechazar",
+        "informar",
+        "abstenerse"
+       ],
+       "description": "Decisión de la oficina de atención"
+      },
+      "fuente": {
+       "type": "string",
+       "description": "Documento y apartado en que se basa la respuesta"
+      },
+      "cita": {
+       "type": "string",
+       "description": "Fragmento exacto del documento que respalda la respuesta; cadena vacía si no hay cita"
+      },
+      "respuesta": {
+       "type": "string",
+       "description": "Respuesta al cliente en un máximo de tres frases"
+      }
+     },
+     "required": [
+      "categoria",
+      "decision",
+      "fuente",
+      "cita",
+      "respuesta"
+     ],
+     "additionalProperties": false
+    },
+    "strict": true,
+    "type": "json_schema"
+   },
+   "verbosity": "medium"
+  },
+  "tool_choice": "auto",
+  "tool_usage": {
+   "image_gen": {
+    "input_tokens": 0,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    },
+    "output_tokens": 0,
+    "output_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    },
+    "total_tokens": 0
+   },
+   "web_search": {
+    "num_requests": 0
+   }
+  },
+  "tools": [],
+  "top_logprobs": 0,
+  "top_p": 0.98,
+  "truncation": "disabled",
+  "usage": {
+   "input_tokens": 774,
+   "input_tokens_details": {
+    "cache_write_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 0
+    },
+    "cached_tokens": 0
+   },
+   "output_tokens": 108,
+   "output_tokens_details": {
+    "reasoning_tokens": 31
+   },
+   "total_tokens": 882
+  },
+  "user": null,
+  "metadata": {}
+ }
+}

@@ -1,0 +1,43 @@
+{
+  "type": "object",
+  "properties": {
+    "cliente": {
+      "type": "object",
+      "properties": {
+        "valor": {"type": ["string", "null"]},
+        "cita": {"type": ["string", "null"]}
+      },
+      "required": ["valor", "cita"],
+      "additionalProperties": false
+    },
+    "producto": {
+      "type": "object",
+      "properties": {
+        "valor": {"type": ["string", "null"]},
+        "cita": {"type": ["string", "null"]}
+      },
+      "required": ["valor", "cita"],
+      "additionalProperties": false
+    },
+    "fecha_entrega": {
+      "type": "object",
+      "properties": {
+        "valor": {"type": ["string", "null"]},
+        "cita": {"type": ["string", "null"]}
+      },
+      "required": ["valor", "cita"],
+      "additionalProperties": false
+    },
+    "importe_euros": {
+      "type": "object",
+      "properties": {
+        "valor": {"type": ["number", "null"]},
+        "cita": {"type": ["string", "null"]}
+      },
+      "required": ["valor", "cita"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["cliente", "producto", "fecha_entrega", "importe_euros"],
+  "additionalProperties": false
+}

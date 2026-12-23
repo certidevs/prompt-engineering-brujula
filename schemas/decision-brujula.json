@@ -1,0 +1,29 @@
+{
+  "type": "object",
+  "properties": {
+    "categoria": {
+      "type": "string",
+      "enum": ["devoluciones", "presupuesto", "pedido", "otro"],
+      "description": "Tipo de consulta de Brújula"
+    },
+    "decision": {
+      "type": "string",
+      "enum": ["aceptar", "rechazar", "informar", "abstenerse"],
+      "description": "Decisión de la oficina de atención"
+    },
+    "fuente": {
+      "type": "string",
+      "description": "Documento y apartado en que se basa la respuesta"
+    },
+    "cita": {
+      "type": "string",
+      "description": "Fragmento exacto del documento que respalda la respuesta; cadena vacía si no hay cita"
+    },
+    "respuesta": {
+      "type": "string",
+      "description": "Respuesta al cliente en un máximo de tres frases"
+    }
+  },
+  "required": ["categoria", "decision", "fuente", "cita", "respuesta"],
+  "additionalProperties": false
+}

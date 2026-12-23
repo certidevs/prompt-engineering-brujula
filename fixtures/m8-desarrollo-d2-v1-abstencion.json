@@ -1,0 +1,52 @@
+{
+  "fixture": "m8-desarrollo-d2-v1-abstencion",
+  "creado": "2026-12-23",
+  "modelo": "gpt-6-luna",
+  "prompt_sha": "a93dab86f53b",
+  "esquema_sha": "318491eb538c",
+  "latencia_seg": 2.02,
+  "respuesta": {
+    "status": "completed",
+    "model": "gpt-6-luna",
+    "output": [
+      {
+        "content": [],
+        "id": "rs_0de6a94a01e21b10006b2b8e43ce1487d28491d6e5132df4f4",
+        "summary": [],
+        "type": "reasoning"
+      },
+      {
+        "content": [
+          {
+            "annotations": [],
+            "logprobs": [],
+            "text": "{\"categoria\":\"devoluciones\",\"decision\":\"abstenerse\",\"fuente\":\"Política de devoluciones (Versión 1), vigencia\",\"cita\":\"Vigencia: enero de 2026\",\"respuesta\":\"No puedo confirmar si puedes devolverla: la recibiste el 16 de diciembre de 2025 y la política disponible está vigente desde enero de 2026, pero no especifica cómo se aplica a entregas anteriores.\"}",
+            "type": "output_text"
+          }
+        ],
+        "id": "msg_0de6a94a01e21b10006b2b8e43db2c87d293d043e880e643bd",
+        "phase": "final_answer",
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+      }
+    ],
+    "usage": {
+      "input_tokens": 751,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 218,
+      "output_tokens_details": {
+        "reasoning_tokens": 114
+      },
+      "total_tokens": 969
+    },
+    "incomplete_details": null
+  }
+}

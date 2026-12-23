@@ -1,0 +1,52 @@
+{
+  "fixture": "m8-prueba-p2-v1-cita",
+  "creado": "2026-12-23",
+  "modelo": "gpt-6-luna",
+  "prompt_sha": "244d0b7a296a",
+  "esquema_sha": "318491eb538c",
+  "latencia_seg": 1.74,
+  "respuesta": {
+    "status": "completed",
+    "model": "gpt-6-luna",
+    "output": [
+      {
+        "content": [],
+        "id": "rs_0b85c3e3a5048e31006b2b8e1cfb0087d2b11c769539ef2b5c",
+        "summary": [],
+        "type": "reasoning"
+      },
+      {
+        "content": [
+          {
+            "annotations": [],
+            "logprobs": [],
+            "text": "{\"categoria\":\"devoluciones\",\"decision\":\"rechazar\",\"fuente\":\"Brújula · Política de devoluciones (Versión 1), apartado 2. Estado del producto\",\"cita\":\"El artículo debe encontrarse sin usar y dentro de su embalaje original. No se exige conservar la etiqueta de cartón si el producto no presenta señales de uso.\",\"respuesta\":\"Lo siento, no podemos aceptar la devolución: aunque la cantimplora no se ha usado, la política exige que esté dentro de su embalaje original.\"}",
+            "type": "output_text"
+          }
+        ],
+        "id": "msg_0b85c3e3a5048e31006b2b8e1d059c87d2bd92ee92192b373a",
+        "phase": "final_answer",
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+      }
+    ],
+    "usage": {
+      "input_tokens": 735,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 174,
+      "output_tokens_details": {
+        "reasoning_tokens": 54
+      },
+      "total_tokens": 909
+    },
+    "incomplete_details": null
+  }
+}

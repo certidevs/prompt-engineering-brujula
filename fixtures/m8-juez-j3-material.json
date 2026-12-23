@@ -1,0 +1,52 @@
+{
+  "fixture": "m8-juez-j3-material",
+  "creado": "2026-12-23",
+  "modelo": "gpt-6-luna",
+  "prompt_sha": "6c971c762042",
+  "esquema_sha": "61d5b9ca1e4d",
+  "latencia_seg": 1.43,
+  "respuesta": {
+    "status": "completed",
+    "model": "gpt-6-luna",
+    "output": [
+      {
+        "content": [],
+        "id": "rs_0e0b24f97d3fb656006b2b909fa7f087d29c3c03485de4ca79",
+        "summary": [],
+        "type": "reasoning"
+      },
+      {
+        "content": [
+          {
+            "annotations": [],
+            "logprobs": [],
+            "text": "{\"veredicto\":\"incorrecta\",\"motivo\":\"El pedido suma 12,95 €, menos de 40 €. La Política de devoluciones, sección 3 («Coste de devolución»), indica que en pedidos inferiores a 40 € el envío de vuelta cuesta 3,50 €, por lo que no es gratuito.\"}",
+            "type": "output_text"
+          }
+        ],
+        "id": "msg_0e0b24f97d3fb656006b2b909fb2a487d281ba4cb7b79f7bbe",
+        "phase": "final_answer",
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+      }
+    ],
+    "usage": {
+      "input_tokens": 572,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 133,
+      "output_tokens_details": {
+        "reasoning_tokens": 53
+      },
+      "total_tokens": 705
+    },
+    "incomplete_details": null
+  }
+}

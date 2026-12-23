@@ -1,0 +1,142 @@
+{
+ "fixture": "m8-juez-j1",
+ "creado": "2026-12-23",
+ "modelo": "gpt-6-luna",
+ "prompt_sha": "8735fd9aed41",
+ "esquema_sha": "61d5b9ca1e4d",
+ "latencia_seg": 2.02,
+ "respuesta": {
+  "access_programs": null,
+  "background": false,
+  "billing": {
+   "payer": "developer"
+  },
+  "completed_at": 1797999982,
+  "created_at": 1797999981,
+  "error": null,
+  "frequency_penalty": 0.0,
+  "id": "resp_07849abf2d0bd299006b2b4d6cf80487d2abc36f28e94157cb",
+  "image": {
+   "context_compression": "disabled"
+  },
+  "incomplete_details": null,
+  "input_transformations": [],
+  "instructions": null,
+  "max_output_tokens": null,
+  "max_tool_calls": null,
+  "model": "gpt-6-luna",
+  "moderation": null,
+  "object": "response",
+  "output": [
+   {
+    "content": [],
+    "id": "rs_07849abf2d0bd299006b2b4d6dbef487d2910e0a709c17891e",
+    "summary": [],
+    "type": "reasoning"
+   },
+   {
+    "content": [
+     {
+      "annotations": [],
+      "logprobs": [],
+      "text": "{\"veredicto\":\"incorrecta\",\"motivo\":\"La Política de devoluciones (Versión 1), vigente en enero de 2026, calcula los 30 días desde la entrega, no desde la compra; la consulta no indica cuándo se entregaron las botas. Además, la devolución gratuita por mensajería solo corresponde a pedidos superiores a 40 €, y no consta el importe del pedido. Por ello, no se puede asegurar ni que esté dentro del plazo ni que la recogida sea gratuita.\"}",
+      "type": "output_text"
+     }
+    ],
+    "id": "msg_07849abf2d0bd299006b2b4d6dcc4087d2902f5621fb9c0edc",
+    "phase": "final_answer",
+    "role": "assistant",
+    "status": "completed",
+    "type": "message"
+   }
+  ],
+  "parallel_tool_calls": true,
+  "presence_penalty": 0.0,
+  "previous_response_id": null,
+  "prompt_cache_key": null,
+  "prompt_cache_retention": "24h",
+  "reasoning": {
+   "context": "all_turns",
+   "effort": "low",
+   "mode": "standard",
+   "summary": null
+  },
+  "safety_identifier": null,
+  "service_tier": "default",
+  "status": "completed",
+  "store": true,
+  "temperature": 1.0,
+  "text": {
+   "format": {
+    "description": null,
+    "name": "juez-veredicto",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "veredicto": {
+       "type": "string",
+       "enum": [
+        "correcta",
+        "incorrecta"
+       ],
+       "description": "Veredicto del juez sobre la respuesta revisada"
+      },
+      "motivo": {
+       "type": "string",
+       "description": "Motivo basado en evidencia, citando el documento concreto"
+      }
+     },
+     "required": [
+      "veredicto",
+      "motivo"
+     ],
+     "additionalProperties": false
+    },
+    "strict": true,
+    "type": "json_schema"
+   },
+   "verbosity": "medium"
+  },
+  "tool_choice": "auto",
+  "tool_usage": {
+   "image_gen": {
+    "input_tokens": 0,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    },
+    "output_tokens": 0,
+    "output_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    },
+    "total_tokens": 0
+   },
+   "web_search": {
+    "num_requests": 0
+   }
+  },
+  "tools": [],
+  "top_logprobs": 0,
+  "top_p": 0.98,
+  "truncation": "disabled",
+  "usage": {
+   "input_tokens": 759,
+   "input_tokens_details": {
+    "cache_write_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 0
+    },
+    "cached_tokens": 0
+   },
+   "output_tokens": 242,
+   "output_tokens_details": {
+    "reasoning_tokens": 126
+   },
+   "total_tokens": 1001
+  },
+  "user": null,
+  "metadata": {}
+ }
+}

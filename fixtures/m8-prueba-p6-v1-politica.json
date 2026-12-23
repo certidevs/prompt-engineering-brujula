@@ -1,0 +1,52 @@
+{
+  "fixture": "m8-prueba-p6-v1-politica",
+  "creado": "2026-12-23",
+  "modelo": "gpt-6-luna",
+  "prompt_sha": "40ad89e7de47",
+  "esquema_sha": "318491eb538c",
+  "latencia_seg": 1.49,
+  "respuesta": {
+    "status": "completed",
+    "model": "gpt-6-luna",
+    "output": [
+      {
+        "content": [],
+        "id": "rs_0379fe3819c48b36006b2b8e40138487d284379f0467940910",
+        "summary": [],
+        "type": "reasoning"
+      },
+      {
+        "content": [
+          {
+            "annotations": [],
+            "logprobs": [],
+            "text": "{\"categoria\":\"presupuesto\",\"decision\":\"informar\",\"fuente\":\"Presupuesto de transporte · Norte Express, apartado «Concepto | Condición»\",\"cita\":\"Implantación e integración | 600 € (pago único)\",\"respuesta\":\"El presupuesto de Norte Express tiene un coste de implantación e integración de 600 € en un pago único.\"}",
+            "type": "output_text"
+          }
+        ],
+        "id": "msg_0379fe3819c48b36006b2b8e401f8c87d2a759c21b45a1cde2",
+        "phase": "final_answer",
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+      }
+    ],
+    "usage": {
+      "input_tokens": 730,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 108,
+      "output_tokens_details": {
+        "reasoning_tokens": 22
+      },
+      "total_tokens": 838
+    },
+    "incomplete_details": null
+  }
+}

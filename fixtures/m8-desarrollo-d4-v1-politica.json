@@ -1,0 +1,52 @@
+{
+  "fixture": "m8-desarrollo-d4-v1-politica",
+  "creado": "2026-12-23",
+  "modelo": "gpt-6-luna",
+  "prompt_sha": "41f01a0edc6c",
+  "esquema_sha": "318491eb538c",
+  "latencia_seg": 2.45,
+  "respuesta": {
+    "status": "completed",
+    "model": "gpt-6-luna",
+    "output": [
+      {
+        "content": [],
+        "id": "rs_09e2d98ec9ca78a3006b2b8e2e649c87d2baca5ddd65e16759",
+        "summary": [],
+        "type": "reasoning"
+      },
+      {
+        "content": [
+          {
+            "annotations": [],
+            "logprobs": [],
+            "text": "{\"categoria\":\"devoluciones\",\"decision\":\"rechazar\",\"fuente\":\"Política de devoluciones (Versión 1), apartados 1 y 2\",\"cita\":\"Los clientes pueden devolver cualquier producto de montaña comprado en tienda o en la web en un plazo de 30 días naturales desde la fecha de entrega. El artículo debe encontrarse sin usar y dentro de su embalaje original.\",\"respuesta\":\"No puedes devolverla: el pedido es del 9 de diciembre y hoy, 23 de enero, ya han pasado más de 30 días. Además, indicas que la usaste, y la política exige que el artículo esté sin usar.\"}",
+            "type": "output_text"
+          }
+        ],
+        "id": "msg_09e2d98ec9ca78a3006b2b8e2e71a487d2a31ef3ad05119b1a",
+        "phase": "final_answer",
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+      }
+    ],
+    "usage": {
+      "input_tokens": 762,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 205,
+      "output_tokens_details": {
+        "reasoning_tokens": 59
+      },
+      "total_tokens": 967
+    },
+    "incomplete_details": null
+  }
+}

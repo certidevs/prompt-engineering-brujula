@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "properties": {
+    "categoria": {
+      "type": "string",
+      "enum": ["devoluciones", "presupuesto", "pedido", "otro"]
+    },
+    "decision": {
+      "type": "string",
+      "enum": ["aceptar", "rechazar", "informar", "abstenerse"]
+    },
+    "fuente": {
+      "type": "string"
+    },
+    "cita": {
+      "type": "string"
+    },
+    "respuesta": {
+      "type": "string"
+    }
+  },
+  "required": ["categoria", "decision", "fuente", "cita", "respuesta"],
+  "additionalProperties": false,
+  "dependentRequired": {
+    "fuente": ["cita"]
+  }
+}

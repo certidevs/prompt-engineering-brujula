@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "veredicto": {
+      "type": "string",
+      "enum": ["correcta", "incorrecta"],
+      "description": "Veredicto del juez sobre la respuesta revisada"
+    },
+    "motivo": {
+      "type": "string",
+      "description": "Motivo basado en evidencia, citando el documento concreto"
+    }
+  },
+  "required": ["veredicto", "motivo"],
+  "additionalProperties": false
+}

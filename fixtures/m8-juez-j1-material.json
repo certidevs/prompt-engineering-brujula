@@ -1,0 +1,52 @@
+{
+  "fixture": "m8-juez-j1-material",
+  "creado": "2026-12-23",
+  "modelo": "gpt-6-luna",
+  "prompt_sha": "6c971c762042",
+  "esquema_sha": "61d5b9ca1e4d",
+  "latencia_seg": 2.66,
+  "respuesta": {
+    "status": "completed",
+    "model": "gpt-6-luna",
+    "output": [
+      {
+        "content": [],
+        "id": "rs_0e61f0e15f271968006b2b909baab487d2930bf49aa36df428",
+        "summary": [],
+        "type": "reasoning"
+      },
+      {
+        "content": [
+          {
+            "annotations": [],
+            "logprobs": [],
+            "text": "{\"veredicto\":\"incorrecta\",\"motivo\":\"La respuesta afirma que puede devolverlas basándose en que han pasado 10 días desde la compra, pero la Política de devoluciones, sección 1, cuenta los 30 días naturales desde la entrega, y el pedido solo indica la fecha de compra y que está entregado, no la fecha de entrega. Además, la sección 2 exige que el artículo esté en su embalaje original, dato que no consta. El coste sí está respaldado: el pedido suma 129,90 €, por encima de 40 €, y la sección 3 indica que la devolución por mensajería es gratuita.\"}",
+            "type": "output_text"
+          }
+        ],
+        "id": "msg_0e61f0e15f271968006b2b909bbd5c87d2a59c30200b2dbc24",
+        "phase": "final_answer",
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+      }
+    ],
+    "usage": {
+      "input_tokens": 618,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 302,
+      "output_tokens_details": {
+        "reasoning_tokens": 156
+      },
+      "total_tokens": 920
+    },
+    "incomplete_details": null
+  }
+}

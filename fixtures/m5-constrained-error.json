@@ -1,0 +1,19 @@
+{
+ "fixture": "m5-constrained-error",
+ "creado": "2026-12-23",
+ "modelo": "gpt-6-luna",
+ "prompt_sha": "202aeef690a8",
+ "esquema_sha": "41a10184e408",
+ "error": {
+  "estado": 400,
+  "mensaje": "Invalid schema for response_format 'decision-brujula-dependiente': In context=(), 'dependentRequired' is not permitted.",
+  "cuerpo": {
+   "error": {
+    "message": "Invalid schema for response_format 'decision-brujula-dependiente': In context=(), 'dependentRequired' is not permitted.",
+    "type": "invalid_request_error",
+    "param": "text.format.schema",
+    "code": "invalid_json_schema"
+   }
+  }
+ }
+}

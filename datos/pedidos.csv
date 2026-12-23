@@ -1,0 +1,14 @@
+pedido_id,cliente_id,fecha,canal,estado
+50901,1,2026-01-10 10:24,Tienda,Entregado
+50902,2,2025-12-01 18:05,Web,Entregado
+50903,3,2025-11-05 12:40,Web,Entregado
+50904,4,2025-10-20 09:15,App,Devuelto
+50905,5,2026-02-01 16:30,Web,Cancelado
+50906,1,2026-02-14 11:00,Web,Entregado
+50907,2,2025-11-28 10:00,Web,Entregado
+50908,3,2026-02-01 09:30,Web,Entregado
+50909,4,2026-02-10 17:45,Tienda,Entregado
+50910,5,2026-02-15 12:10,App,Entregado
+50911,1,2025-12-14 08:55,Web,Entregado
+50912,2,2025-12-09 19:20,Tienda,Entregado
+50913,3,2026-01-05 11:35,Web,Entregado

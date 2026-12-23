@@ -1,0 +1,52 @@
+{
+  "fixture": "m8-juez-j5-material",
+  "creado": "2026-12-23",
+  "modelo": "gpt-6-luna",
+  "prompt_sha": "8735fd9aed41",
+  "esquema_sha": "61d5b9ca1e4d",
+  "latencia_seg": 1.89,
+  "respuesta": {
+    "status": "completed",
+    "model": "gpt-6-luna",
+    "output": [
+      {
+        "content": [],
+        "id": "rs_0235cda6c6a62edd006b2b90a36f6487d2b85ea91f9620f5ca",
+        "summary": [],
+        "type": "reasoning"
+      },
+      {
+        "content": [
+          {
+            "annotations": [],
+            "logprobs": [],
+            "text": "{\"veredicto\":\"incorrecta\",\"motivo\":\"La respuesta afirma que sí se aplican las condiciones revisadas, pero la Política de devoluciones (Versión 2), en el Anexo de excepciones, dice que no especifica qué condiciones se aplican a pedidos entregados antes de su entrada en vigor. Por tanto, debe abstenerse de determinar si este pedido queda sujeto al plazo de 15 días y al coste de 4,90 €.\"}",
+            "type": "output_text"
+          }
+        ],
+        "id": "msg_0235cda6c6a62edd006b2b90a37d7087d28d50374f90dcafcd",
+        "phase": "final_answer",
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+      }
+    ],
+    "usage": {
+      "input_tokens": 817,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 166,
+      "output_tokens_details": {
+        "reasoning_tokens": 58
+      },
+      "total_tokens": 983
+    },
+    "incomplete_details": null
+  }
+}

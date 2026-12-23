@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "properties": {
+    "proveedor": {
+      "type": "string",
+      "enum": ["norte-express", "sierra-cargo"],
+      "description": "Presupuesto del que se responden las cifras"
+    },
+    "cuota_anual_euros": {
+      "type": ["number", "null"],
+      "description": "Cuota anual del documento, o null si el documento no la fija"
+    },
+    "implantacion_euros": {
+      "type": ["number", "null"],
+      "description": "Coste de implantación del documento, o null si no consta"
+    },
+    "respuesta": {
+      "type": "string",
+      "description": "Respuesta breve al cliente"
+    }
+  },
+  "required": ["proveedor", "cuota_anual_euros", "implantacion_euros", "respuesta"],
+  "additionalProperties": false
+}

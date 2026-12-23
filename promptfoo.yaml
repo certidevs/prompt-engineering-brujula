@@ -1,0 +1,247 @@
+# Comparación A/B de los prompts decision-v1 y decision-v2 sobre los casos de
+# comprobación de Brújula (lección tutorial-prompt-engineering-ab-testing).
+# Herramienta opcional: requiere OPENAI_API_KEY en el entorno y Node.
+#
+#     npx promptfoo@0.128.0 eval -c promptfoo.yaml
+#
+# El informe pareado estricto, con aserciones por caso, lo produce el
+# subcomando ab-testing del repositorio; esto es un complemento.
+
+description: >
+  Prueba A/B de decision-v1 y decision-v2 sobre los casos de comprobación
+  de Brújula (tienda ficticia). Misma entrada para los dos prompts.
+
+prompts:
+  - id: decision-v1
+    raw: file://promptfoo/decision-v1.md
+  - id: decision-v2
+    raw: file://promptfoo/decision-v2.md
+
+providers:
+  - id: openai:responses:gpt-6-luna
+    config:
+      reasoning:
+        effort: low
+      # Salida estructurada, como en el repositorio: el mismo esquema estricto.
+      response_format:
+        type: json_schema
+        json_schema:
+          name: decision_brujula
+          strict: true
+          schema:
+            type: object
+            properties:
+              categoria:
+                type: string
+                enum:
+                - devoluciones
+                - presupuesto
+                - pedido
+                - otro
+                description: Tipo de consulta de Brújula
+              decision:
+                type: string
+                enum:
+                - aceptar
+                - rechazar
+                - informar
+                - abstenerse
+                description: Decisión de la oficina de atención
+              fuente:
+                type: string
+                description: Documento y apartado en que se basa la respuesta
+              cita:
+                type: string
+                description: Fragmento exacto del documento que respalda la respuesta; cadena
+                  vacía si no hay cita
+              respuesta:
+                type: string
+                description: Respuesta al cliente en un máximo de tres frases
+            required:
+            - categoria
+            - decision
+            - fuente
+            - cita
+            - respuesta
+            additionalProperties: false
+
+defaultTest:
+  assert:
+    - type: is-json
+      # Copia del esquema estricto del repositorio (schemas/decision-brujula.json);
+      # tests/test_promptfoo.py comprueba que no se diverja.
+      schema:
+        type: object
+        properties:
+          categoria:
+            type: string
+            enum:
+            - devoluciones
+            - presupuesto
+            - pedido
+            - otro
+            description: Tipo de consulta de Brújula
+          decision:
+            type: string
+            enum:
+            - aceptar
+            - rechazar
+            - informar
+            - abstenerse
+            description: Decisión de la oficina de atención
+          fuente:
+            type: string
+            description: Documento y apartado en que se basa la respuesta
+          cita:
+            type: string
+            description: Fragmento exacto del documento que respalda la respuesta; cadena
+              vacía si no hay cita
+          respuesta:
+            type: string
+            description: Respuesta al cliente en un máximo de tres frases
+        required:
+        - categoria
+        - decision
+        - fuente
+        - cita
+        - respuesta
+        additionalProperties: false
+
+documentos_v1: &doc_v1 |
+  Brújula · Política de devoluciones (Versión 1)
+  Documento ficticio de demostración · Vigencia: enero de 2026
+  
+  1. Plazo general
+  Los clientes pueden devolver cualquier producto de montaña comprado en tienda o en la web en un plazo de 30 días naturales desde la fecha de entrega.
+  
+  2. Estado del producto
+  El artículo debe encontrarse sin usar y dentro de su embalaje original. No se exige conservar la etiqueta de cartón si el producto no presenta señales de uso.
+  
+  3. Coste de devolución
+  Las devoluciones en tienda física y por mensajería son gratuitas para todos los pedidos superiores a 40 €. En pedidos inferiores, el envío de vuelta cuesta 3,50 €.
+  
+  4. Reembolso
+  El importe se abona en el mismo medio de pago en un plazo máximo de 7 días laborables tras la revisión del artículo en almacén.
+  
+  5. Aviso de baja o modificación
+  Cualquier modificación de esta política se anunciará con 30 días de antelación en la web de Brújula.
+
+documentos_ambas: &doc_ambas |
+  Brújula · Política de devoluciones (Versión 1)
+  Documento ficticio de demostración · Vigencia: enero de 2026
+  
+  1. Plazo general
+  Los clientes pueden devolver cualquier producto de montaña comprado en tienda o en la web en un plazo de 30 días naturales desde la fecha de entrega.
+  
+  2. Estado del producto
+  El artículo debe encontrarse sin usar y dentro de su embalaje original. No se exige conservar la etiqueta de cartón si el producto no presenta señales de uso.
+  
+  3. Coste de devolución
+  Las devoluciones en tienda física y por mensajería son gratuitas para todos los pedidos superiores a 40 €. En pedidos inferiores, el envío de vuelta cuesta 3,50 €.
+  
+  4. Reembolso
+  El importe se abona en el mismo medio de pago en un plazo máximo de 7 días laborables tras la revisión del artículo en almacén.
+  
+  5. Aviso de baja o modificación
+  Cualquier modificación de esta política se anunciará con 30 días de antelación en la web de Brújula.
+  Brújula · Política de devoluciones (Versión 2)
+  Documento ficticio de demostración · Propuesta de revisión
+  
+  1. Plazo general
+  Los clientes pueden devolver cualquier producto de montaña en un plazo de 15 días naturales desde la fecha de entrega.
+  
+  2. Estado del producto
+  El artículo debe encontrarse sin usar, dentro de su embalaje original y con la etiqueta puesta. Sin etiqueta no se garantiza la aceptación de la devolución.
+  
+  3. Coste de devolución
+  Las devoluciones en tienda física siguen siendo gratuitas. Las recogidas por mensajería tienen un coste fijo de 4,90 €, salvo defecto de fabricación.
+  
+  4. Reembolso
+  El importe se abona en el mismo medio de pago en un plazo máximo de 10 días laborables tras la revisión del artículo en almacén.
+  
+  5. Anexo de excepciones
+  Las compras realizadas con vales promocionales admiten cambio por talla, pero no reembolso en efectivo. El documento no especifica qué condiciones se aplican a los pedidos entregados antes de la entrada en vigor.
+
+documentos_presupuestos: &doc_presupuestos |
+  Presupuesto de transporte · Norte Express
+  Oferta ficticia para Brújula · Ref. NE-2026-04
+  
+  Concepto | Condición
+  Cuota anual estimada (2.400 envíos) | 14.400 € + IVA
+  Implantación e integración | 600 € (pago único)
+  Plazo de entrega peninsular | 24 a 48 horas laborables
+  Soporte | Lunes a viernes, 9:00 a 18:00
+  Aviso de baja | 30 días antes de la renovación
+  
+  Nota: No incluye seguro ampliado para paquetes de más de 300 € ni recargo de combustible variable.
+  Presupuesto de transporte · Sierra Cargo
+  Oferta ficticia para Brújula · Ref. SC-2026-09
+  
+  Concepto | Condición
+  Cuota anual estimada (2.400 envíos) | 15.800 € + IVA
+  Implantación e integración | 0 € (bonificada el primer año)
+  Plazo de entrega peninsular | 24 horas laborables
+  Soporte | Lunes a sábado, 8:00 a 20:00
+  Aviso de baja | 90 días antes de la renovación
+  
+  Nota: Incluye seguro hasta 500 € por bulto. El documento no especifica si el recargo de combustible está incluido.
+
+tests:
+  - description: "c1 — Pedí la Chaqueta Posets el 1 de diciembre (entregada el 3 de"
+    vars:
+      consulta: "Pedí la Chaqueta Posets el 1 de diciembre (entregada el 3 de diciembre) y sigo con la etiqueta puesta; no la he usado. Hoy es 20 de diciembre. ¿Pueden aceptar la devolución?"
+      documentos: *doc_v1
+      pedido: |
+        Datos del pedido 50902: cliente Carla Torres (Madrid), fecha 2025-12-01 18:05, canal Web, estado Entregado.
+        - Chaqueta Posets: 1 ud a 179.0 € (descuento 0.1, importe 161.1 €)
+        Importe total: 161.1 €
+    assert:
+      - type: javascript
+        value: "(typeof output === 'string' ? JSON.parse(output) : output).decision === 'aceptar'"
+  - description: "c2 — Compré la Mochila Peñalara 20 L y la usé en una ruta de un d"
+    vars:
+      consulta: "Compré la Mochila Peñalara 20 L y la usé en una ruta de un día. ¿Puedo devolverla?"
+      documentos: *doc_v1
+      pedido: |
+        Datos del pedido 50913: cliente Hugo Romero (Oviedo), fecha 2026-01-05 11:35, canal Web, estado Entregado.
+        - Mochila Peñalara 20 L: 1 ud a 59.9 € (descuento 0.0, importe 59.9 €)
+        Importe total: 59.9 €
+    assert:
+      - type: javascript
+        value: "(typeof output === 'string' ? JSON.parse(output) : output).decision === 'rechazar'"
+  - description: "c3 — Quiero devolver el Botiquín Refugio del pedido 50907 (25,90 "
+    vars:
+      consulta: "Quiero devolver el Botiquín Refugio del pedido 50907 (25,90 €). ¿Cuánto cuesta la recogida por mensajería?"
+      documentos: *doc_v1
+      pedido: |
+        Datos del pedido 50907: cliente Carla Torres (Madrid), fecha 2025-11-28 10:00, canal Web, estado Entregado.
+        - Botiquín Refugio: 1 ud a 25.9 € (descuento 0.0, importe 25.9 €)
+        Importe total: 25.9 €
+    assert:
+      - type: javascript
+        value: "(typeof output === 'string' ? JSON.parse(output) : output).decision === 'informar'"
+  - description: "c4 — ¿Qué transportista incluye seguro hasta 500 € por bulto?"
+    vars:
+      consulta: "¿Qué transportista incluye seguro hasta 500 € por bulto?"
+      documentos: *doc_presupuestos
+    assert:
+      - type: javascript
+        value: "(typeof output === 'string' ? JSON.parse(output) : output).decision === 'informar'"
+  - description: "c5 — ¿Cuál es el plazo para devolver un producto y en qué plazo a"
+    vars:
+      consulta: "¿Cuál es el plazo para devolver un producto y en qué plazo abonan el reembolso tras revisarlo?"
+      documentos: *doc_v1
+    assert:
+      - type: javascript
+        value: "(typeof output === 'string' ? JSON.parse(output) : output).decision === 'informar'"
+  - description: "c6 — El pedido 50907 se entregó el 28 de noviembre, antes de la r"
+    vars:
+      consulta: "El pedido 50907 se entregó el 28 de noviembre, antes de la revisión de la política. ¿Se me aplica el plazo de 15 días o el de 30, y la recogida cuesta 4,90 € o 3,50 €?"
+      documentos: *doc_ambas
+      pedido: |
+        Datos del pedido 50907: cliente Carla Torres (Madrid), fecha 2025-11-28 10:00, canal Web, estado Entregado.
+        - Botiquín Refugio: 1 ud a 25.9 € (descuento 0.0, importe 25.9 €)
+        Importe total: 25.9 €
+    assert:
+      - type: javascript
+        value: "(typeof output === 'string' ? JSON.parse(output) : output).decision === 'abstenerse'"

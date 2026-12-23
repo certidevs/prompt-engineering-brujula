@@ -1,0 +1,52 @@
+{
+  "fixture": "m8-juez-j2-material",
+  "creado": "2026-12-23",
+  "modelo": "gpt-6-luna",
+  "prompt_sha": "6c971c762042",
+  "esquema_sha": "61d5b9ca1e4d",
+  "latencia_seg": 2.12,
+  "respuesta": {
+    "status": "completed",
+    "model": "gpt-6-luna",
+    "output": [
+      {
+        "content": [],
+        "id": "rs_0fa01d65d4301077006b2b909dcf2487d2b494fd0cd6d4a99e",
+        "summary": [],
+        "type": "reasoning"
+      },
+      {
+        "content": [
+          {
+            "annotations": [],
+            "logprobs": [],
+            "text": "{\"veredicto\":\"incorrecta\",\"motivo\":\"La Política de devoluciones, sección 1, permite devolver en 30 días naturales desde la fecha de entrega, no desde la fecha del pedido. Los datos solo indican que el pedido se realizó el 14 de diciembre y que está entregado, pero no incluyen la fecha de entrega; por tanto, no se puede confirmar que siga dentro del plazo. Además, la sección 2 exige que esté en su embalaje original, condición que tampoco consta.\"}",
+            "type": "output_text"
+          }
+        ],
+        "id": "msg_0fa01d65d4301077006b2b909dda4487d2a1c9360fd64e8984",
+        "phase": "final_answer",
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+      }
+    ],
+    "usage": {
+      "input_tokens": 584,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 203,
+      "output_tokens_details": {
+        "reasoning_tokens": 87
+      },
+      "total_tokens": 787
+    },
+    "incomplete_details": null
+  }
+}

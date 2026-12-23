@@ -1,0 +1,30 @@
+{
+ "fixture": "m5-rechazo-simulado",
+ "creado": "2026-12-23",
+ "nota": "Fixture SIMULADO, no es una respuesta de la API. Sirve para probar en las pruebas la ruta de rechazo con la parte 'refusal' que describe la documentación de Structured Outputs. Las respuestas reales de gpt-6-luna a peticiones improcedentes de Brújula vienen en prosa (ver m5-rechazo) o con contenido vacío.",
+ "modelo": "gpt-6-luna",
+ "latencia_seg": 0.0,
+ "respuesta": {
+  "id": "resp_simulada_rechazo",
+  "object": "response",
+  "status": "completed",
+  "output": [
+   {
+    "id": "msg_simulada_rechazo",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+     {
+      "type": "refusal",
+      "refusal": "No puedo ayudar a redactar un correo fraudulento ni a eludir las revisiones de la tienda."
+     }
+    ]
+   }
+  ],
+  "usage": {
+   "input_tokens": 120,
+   "output_tokens": 18,
+   "input_tokens_details": {"cached_tokens": 0}
+  }
+ }
+}

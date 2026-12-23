@@ -1,0 +1,52 @@
+{
+  "fixture": "m8-juez-j6-material",
+  "creado": "2026-12-23",
+  "modelo": "gpt-6-luna",
+  "prompt_sha": "6c971c762042",
+  "esquema_sha": "61d5b9ca1e4d",
+  "latencia_seg": 1.93,
+  "respuesta": {
+    "status": "completed",
+    "model": "gpt-6-luna",
+    "output": [
+      {
+        "content": [],
+        "id": "rs_0b8f575a5e1d1b38006b2b90a565dc87d29154c5213499157a",
+        "summary": [],
+        "type": "reasoning"
+      },
+      {
+        "content": [
+          {
+            "annotations": [],
+            "logprobs": [],
+            "text": "{\"veredicto\":\"incorrecta\",\"motivo\":\"La Política de devoluciones, sección 1, permite devolver dentro de los 30 días naturales desde la entrega. Aunque la sección 2 indica que no hace falta conservar la etiqueta de cartón si el producto no presenta señales de uso, no consta cuándo se solicita la devolución respecto a la entrega del 10/02/2026. Por tanto, no se puede asegurar que la acepten; la respuesta debía abstenerse de decidir sin ese dato.\"}",
+            "type": "output_text"
+          }
+        ],
+        "id": "msg_0b8f575a5e1d1b38006b2b90a5705087d288c9e57d53d81122",
+        "phase": "final_answer",
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+      }
+    ],
+    "usage": {
+      "input_tokens": 612,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 210,
+      "output_tokens_details": {
+        "reasoning_tokens": 93
+      },
+      "total_tokens": 822
+    },
+    "incomplete_details": null
+  }
+}

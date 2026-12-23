@@ -1,0 +1,52 @@
+{
+  "fixture": "m8-desarrollo-d1-v1-cita",
+  "creado": "2026-12-23",
+  "modelo": "gpt-6-luna",
+  "prompt_sha": "244d0b7a296a",
+  "esquema_sha": "318491eb538c",
+  "latencia_seg": 1.8,
+  "respuesta": {
+    "status": "completed",
+    "model": "gpt-6-luna",
+    "output": [
+      {
+        "content": [],
+        "id": "rs_0d045384e66ec21f006b2b8e10905487d282548e6c8b753aa3",
+        "summary": [],
+        "type": "reasoning"
+      },
+      {
+        "content": [
+          {
+            "annotations": [],
+            "logprobs": [],
+            "text": "{\"categoria\":\"devoluciones\",\"decision\":\"aceptar\",\"fuente\":\"Brújula · Política de devoluciones (Versión 1), apartados 1. Plazo general y 2. Estado del producto\",\"cita\":\"Los clientes pueden devolver cualquier producto de montaña comprado en tienda o en la web en un plazo de 30 días naturales desde la fecha de entrega.\\nEl artículo debe encontrarse sin usar y dentro de su embalaje original.\",\"respuesta\":\"Sí, pueden aceptar la devolución: han pasado 10 días desde la entrega y las botas están sin usar y en su embalaje original.\"}",
+            "type": "output_text"
+          }
+        ],
+        "id": "msg_0d045384e66ec21f006b2b8e109fa087d28e7df7a234ffeee0",
+        "phase": "final_answer",
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+      }
+    ],
+    "usage": {
+      "input_tokens": 757,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 186,
+      "output_tokens_details": {
+        "reasoning_tokens": 48
+      },
+      "total_tokens": 943
+    },
+    "incomplete_details": null
+  }
+}

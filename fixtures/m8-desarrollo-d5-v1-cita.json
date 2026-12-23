@@ -1,0 +1,46 @@
+{
+ "fixture": "m8-desarrollo-d5-v1-cita",
+ "creado": "2026-12-23",
+ "modelo": "gpt-6-luna",
+ "prompt_sha": "02d9dd27f906",
+ "esquema_sha": "318491eb538c",
+ "latencia_seg": 1.67,
+ "respuesta": {
+  "status": "completed",
+  "model": "gpt-6-luna",
+  "output": [
+   {
+    "content": [
+     {
+      "annotations": [],
+      "logprobs": [],
+      "text": "{\"categoria\":\"presupuesto\",\"decision\":\"informar\",\"fuente\":\"Presupuesto de transporte · Norte Express, «Cuota anual estimada»; Presupuesto de transporte · Sierra Cargo, «Cuota anual estimada»\",\"cita\":\"Cuota anual estimada (2.400 envíos) | 14.400 € + IVA\\nCuota anual estimada (2.400 envíos) | 15.800 € + IVA\",\"respuesta\":\"Norte Express es más barato: cuesta 14.400 € + IVA al año, frente a 15.800 € + IVA de Sierra Cargo. La diferencia es de 1.400 € + IVA.\"}",
+      "type": "output_text"
+     }
+    ],
+    "id": "msg_0f9fbe3d2c582679006b2b8e17849887d29e4ee6b731b6c494",
+    "phase": "final_answer",
+    "role": "assistant",
+    "status": "completed",
+    "type": "message"
+   }
+  ],
+  "usage": {
+   "input_tokens": 712,
+   "input_tokens_details": {
+    "cache_write_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 0
+    },
+    "cached_tokens": 0
+   },
+   "output_tokens": 147,
+   "output_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "total_tokens": 859
+  },
+  "incomplete_details": null
+ }
+}

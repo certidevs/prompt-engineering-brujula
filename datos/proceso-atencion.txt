@@ -1,0 +1,12 @@
+Brújula · Procedimiento interno de atención al cliente
+Documento ficticio de demostración para las prácticas del curso
+
+Canales de atención. La oficina de atención responde por correo, por el chat de la web y en la tienda física. Cada consulta se registra con el número de pedido cuando existe; si el cliente no da el número, se busca por nombre y ciudad. Los datos personales se tratan conforme a la política de privacidad de la tienda y no se comparten con los transportistas más allá de lo necesario para la entrega.
+
+Plazos internos. Las solicitudes de devolución se revisan en un máximo de dos días laborables desde que llegan a la oficina. El artículo se comprueba en almacén antes de aprobar el reembolso: estado, embalaje y, en la versión 1 de la política, la ausencia de señales de uso. Cuando la devolución se aprueba, el reembolso se tramita en el mismo medio de pago dentro del plazo que fija la política.
+
+Pedidos cancelados y devueltos. Un pedido cancelado no genera devolución: el cobro se anula. Un pedido ya marcado como devuelto no admite otra devolución salvo error de registro. Los vales promocionales seguidos de reembolso se revisan caso a caso con la versión 2 de la política, que admite el cambio por talla pero no el reembolso en efectivo.
+
+Presupuestos de transporte. Brújula compara ofertas de transporte cada año. Los documentos de presupuesto son orientativos: las cifras anuales se estiman sobre 2.400 envíos y no incluyen IVA salvo indicación expresa. Ante cualquier duda sobre seguros, recargos de combustible o plazos, la respuesta se limita a lo que dice el documento; si el documento no lo dice, se deriva la consulta al proveedor.
+
+Tono de las respuestas. Las respuestas al cliente son breves, en español de España, y citan siempre el documento y el apartado en que se basan. Si la pregunta depende de una condición que ningún documento fija, la respuesta se abstiene y explica qué falta.

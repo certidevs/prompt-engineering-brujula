@@ -1,0 +1,52 @@
+{
+  "fixture": "m8-prueba-p3-v1-cita",
+  "creado": "2026-12-23",
+  "modelo": "gpt-6-luna",
+  "prompt_sha": "244d0b7a296a",
+  "esquema_sha": "318491eb538c",
+  "latencia_seg": 3.36,
+  "respuesta": {
+    "status": "completed",
+    "model": "gpt-6-luna",
+    "output": [
+      {
+        "content": [],
+        "id": "rs_07d39f2a26aefddf006b2b8e1f199887d29fa36a181662d309",
+        "summary": [],
+        "type": "reasoning"
+      },
+      {
+        "content": [
+          {
+            "annotations": [],
+            "logprobs": [],
+            "text": "{\"categoria\":\"devoluciones\",\"decision\":\"informar\",\"fuente\":\"Brújula · Política de devoluciones (Versión 1), apartados 3. Coste de devolución y 4. Reembolso\",\"cita\":\"Las devoluciones en tienda física y por mensajería son gratuitas para todos los pedidos superiores a 40 €. El importe se abona en el mismo medio de pago en un plazo máximo de 7 días laborables tras la revisión del artículo en almacén.\",\"respuesta\":\"La recogida por mensajería es gratuita, ya que el pedido supera los 40 €. El reembolso se abona en el mismo medio de pago en un plazo máximo de 7 días laborables después de revisar los bastones en el almacén.\"}",
+            "type": "output_text"
+          }
+        ],
+        "id": "msg_07d39f2a26aefddf006b2b8e1f293887d28aa99fbf946a5c1c",
+        "phase": "final_answer",
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+      }
+    ],
+    "usage": {
+      "input_tokens": 776,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 284,
+      "output_tokens_details": {
+        "reasoning_tokens": 116
+      },
+      "total_tokens": 1060
+    },
+    "incomplete_details": null
+  }
+}

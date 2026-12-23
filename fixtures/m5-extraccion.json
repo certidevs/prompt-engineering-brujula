@@ -1,0 +1,214 @@
+{
+ "fixture": "m5-extraccion",
+ "creado": "2026-12-23",
+ "modelo": "gpt-6-luna",
+ "prompt_sha": "8751cbeb1c90",
+ "esquema_sha": "0d9288d63c0a",
+ "latencia_seg": 1.1,
+ "respuesta": {
+  "access_programs": null,
+  "background": false,
+  "billing": {
+   "payer": "developer"
+  },
+  "completed_at": 1797999955,
+  "created_at": 1797999955,
+  "error": null,
+  "frequency_penalty": 0.0,
+  "id": "resp_0d4d9bf0c463f8ce006b2b4d5307b487d298f4a7a3341e73b1",
+  "image": {
+   "context_compression": "disabled"
+  },
+  "incomplete_details": null,
+  "input_transformations": [],
+  "instructions": null,
+  "max_output_tokens": null,
+  "max_tool_calls": null,
+  "model": "gpt-6-luna",
+  "moderation": null,
+  "object": "response",
+  "output": [
+   {
+    "content": [
+     {
+      "annotations": [],
+      "logprobs": [],
+      "text": "{\"cliente\":{\"valor\":\"Diego Marín\",\"cita\":\"Cliente: Diego Marín\"},\"producto\":{\"valor\":\"Botas Aneto\",\"cita\":\"Producto: Botas Aneto\"},\"fecha_entrega\":{\"valor\":\"no consta en el formulario\",\"cita\":\"Fecha de entrega: no consta en el formulario\"},\"importe_euros\":{\"valor\":129.9,\"cita\":\"Importe: 129,90 euros\"}}",
+      "type": "output_text"
+     }
+    ],
+    "id": "msg_0d4d9bf0c463f8ce006b2b4d5333d087d2bf229148febf4548",
+    "phase": "final_answer",
+    "role": "assistant",
+    "status": "completed",
+    "type": "message"
+   }
+  ],
+  "parallel_tool_calls": true,
+  "presence_penalty": 0.0,
+  "previous_response_id": null,
+  "prompt_cache_key": null,
+  "prompt_cache_retention": "24h",
+  "reasoning": {
+   "context": "all_turns",
+   "effort": "low",
+   "mode": "standard",
+   "summary": null
+  },
+  "safety_identifier": null,
+  "service_tier": "default",
+  "status": "completed",
+  "store": true,
+  "temperature": 1.0,
+  "text": {
+   "format": {
+    "description": null,
+    "name": "extraccion-formulario",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "cliente": {
+       "type": "object",
+       "properties": {
+        "valor": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "cita": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "valor",
+        "cita"
+       ],
+       "additionalProperties": false
+      },
+      "producto": {
+       "type": "object",
+       "properties": {
+        "valor": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "cita": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "valor",
+        "cita"
+       ],
+       "additionalProperties": false
+      },
+      "fecha_entrega": {
+       "type": "object",
+       "properties": {
+        "valor": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "cita": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "valor",
+        "cita"
+       ],
+       "additionalProperties": false
+      },
+      "importe_euros": {
+       "type": "object",
+       "properties": {
+        "valor": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "cita": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "valor",
+        "cita"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "required": [
+      "cliente",
+      "producto",
+      "fecha_entrega",
+      "importe_euros"
+     ],
+     "additionalProperties": false
+    },
+    "strict": true,
+    "type": "json_schema"
+   },
+   "verbosity": "medium"
+  },
+  "tool_choice": "auto",
+  "tool_usage": {
+   "image_gen": {
+    "input_tokens": 0,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    },
+    "output_tokens": 0,
+    "output_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    },
+    "total_tokens": 0
+   },
+   "web_search": {
+    "num_requests": 0
+   }
+  },
+  "tools": [],
+  "top_logprobs": 0,
+  "top_p": 0.98,
+  "truncation": "disabled",
+  "usage": {
+   "input_tokens": 338,
+   "input_tokens_details": {
+    "cache_write_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 0
+    },
+    "cached_tokens": 0
+   },
+   "output_tokens": 98,
+   "output_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "total_tokens": 436
+  },
+  "user": null,
+  "metadata": {}
+ }
+}

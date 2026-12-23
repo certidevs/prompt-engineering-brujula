@@ -1,0 +1,165 @@
+{
+ "fixture": "m8-comprobacion-c6-v1",
+ "creado": "2026-12-23",
+ "modelo": "gpt-6-luna",
+ "prompt_sha": "3d2ee4bc2f66",
+ "esquema_sha": "318491eb538c",
+ "latencia_seg": 2.97,
+ "respuesta": {
+  "access_programs": null,
+  "background": false,
+  "billing": {
+   "payer": "developer"
+  },
+  "completed_at": 1798000559,
+  "created_at": 1798000557,
+  "error": null,
+  "frequency_penalty": 0.0,
+  "id": "resp_058eda5fa94e1152006b2b4fadc39887d294514382bb07bd16",
+  "image": {
+   "context_compression": "disabled"
+  },
+  "incomplete_details": null,
+  "input_transformations": [],
+  "instructions": null,
+  "max_output_tokens": null,
+  "max_tool_calls": null,
+  "model": "gpt-6-luna",
+  "moderation": null,
+  "object": "response",
+  "output": [
+   {
+    "content": [],
+    "id": "rs_058eda5fa94e1152006b2b4faf3e4087d2a7c7dc11f8272f16",
+    "summary": [],
+    "type": "reasoning"
+   },
+   {
+    "content": [
+     {
+      "annotations": [],
+      "logprobs": [],
+      "text": "{\"categoria\":\"devoluciones\",\"decision\":\"abstenerse\",\"fuente\":\"Política de devoluciones, Versión 2 (propuesta), apartado 5; Política de devoluciones, Versión 1, encabezado y apartados 1 y 3\",\"cita\":\"El documento no especifica qué condiciones se aplican a los pedidos entregados antes de la entrada en vigor.\",\"respuesta\":\"Los documentos no permiten determinar si a este pedido, entregado antes de la revisión, le corresponde el plazo de 15 o el de 30 días ni cuál sería el coste de recogida. La Versión 2 deja expresamente sin especificar qué condiciones se aplican a los pedidos entregados antes de su entrada en vigor.\"}",
+      "type": "output_text"
+     }
+    ],
+    "id": "msg_058eda5fa94e1152006b2b4faf48b087d284092721e19a7f8c",
+    "phase": "final_answer",
+    "role": "assistant",
+    "status": "completed",
+    "type": "message"
+   }
+  ],
+  "parallel_tool_calls": true,
+  "presence_penalty": 0.0,
+  "previous_response_id": null,
+  "prompt_cache_key": null,
+  "prompt_cache_retention": "24h",
+  "reasoning": {
+   "context": "all_turns",
+   "effort": "low",
+   "mode": "standard",
+   "summary": null
+  },
+  "safety_identifier": null,
+  "service_tier": "default",
+  "status": "completed",
+  "store": true,
+  "temperature": 1.0,
+  "text": {
+   "format": {
+    "description": null,
+    "name": "decision-brujula",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "categoria": {
+       "type": "string",
+       "enum": [
+        "devoluciones",
+        "presupuesto",
+        "pedido",
+        "otro"
+       ],
+       "description": "Tipo de consulta de Brújula"
+      },
+      "decision": {
+       "type": "string",
+       "enum": [
+        "aceptar",
+        "rechazar",
+        "informar",
+        "abstenerse"
+       ],
+       "description": "Decisión de la oficina de atención"
+      },
+      "fuente": {
+       "type": "string",
+       "description": "Documento y apartado en que se basa la respuesta"
+      },
+      "cita": {
+       "type": "string",
+       "description": "Fragmento exacto del documento que respalda la respuesta; cadena vacía si no hay cita"
+      },
+      "respuesta": {
+       "type": "string",
+       "description": "Respuesta al cliente en un máximo de tres frases"
+      }
+     },
+     "required": [
+      "categoria",
+      "decision",
+      "fuente",
+      "cita",
+      "respuesta"
+     ],
+     "additionalProperties": false
+    },
+    "strict": true,
+    "type": "json_schema"
+   },
+   "verbosity": "medium"
+  },
+  "tool_choice": "auto",
+  "tool_usage": {
+   "image_gen": {
+    "input_tokens": 0,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    },
+    "output_tokens": 0,
+    "output_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    },
+    "total_tokens": 0
+   },
+   "web_search": {
+    "num_requests": 0
+   }
+  },
+  "tools": [],
+  "top_logprobs": 0,
+  "top_p": 0.98,
+  "truncation": "disabled",
+  "usage": {
+   "input_tokens": 964,
+   "input_tokens_details": {
+    "cache_write_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 0
+    },
+    "cached_tokens": 0
+   },
+   "output_tokens": 432,
+   "output_tokens_details": {
+    "reasoning_tokens": 269
+   },
+   "total_tokens": 1396
+  },
+  "user": null,
+  "metadata": {}
+ }
+}

@@ -1,0 +1,21 @@
+producto_id,producto,categoria,precio,coste
+101,Botas Aneto,Calzado,129.9,70.15
+102,Botas Teide,Calzado,164.5,92.12
+103,Zapatillas Cares,Calzado,89.95,46.77
+107,Chaqueta Posets,Ropa,179.0,85.92
+108,Chaqueta de plumas Vallibierna,Ropa,219.0,109.5
+109,Forro polar Gredos,Ropa,49.95,20.98
+110,Pantalón Urbión,Ropa,74.9,33.7
+113,Guantes Cebollera,Ropa,24.9,10.21
+115,Calcetines Siete Picos,Ropa,12.95,4.53
+116,Mochila Peñalara 20 L,Mochilas,59.9,30.55
+117,Mochila Peñalara 35 L,Mochilas,84.9,44.15
+118,Mochila Almanzor 60 L,Mochilas,139.0,75.06
+121,Tienda Cabrales 2P,Acampada,189.0,111.51
+123,Saco Monte Perdido,Acampada,114.0,62.7
+127,Frontal Alba,Electrónica,42.9,32.6
+128,Reloj GPS Norte,Electrónica,249.0,206.67
+131,Bastones Veleta,Accesorios,46.5,21.86
+132,Cantimplora Cinca,Accesorios,18.9,7.18
+134,Botiquín Refugio,Accesorios,25.9,11.65
+135,Mapa plegable Pirineos,Accesorios,13.5,7.02

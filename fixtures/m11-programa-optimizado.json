@@ -1,0 +1,38 @@
+{
+  "traces": [],
+  "train": [],
+  "demos": [],
+  "signature": {
+    "instructions": "Clasifica una consulta de Brújula y decide según los documentos dados.",
+    "fields": [
+      {
+        "prefix": "Consulta:",
+        "description": "Mensaje del cliente"
+      },
+      {
+        "prefix": "Documentos:",
+        "description": "Documentos fuente del caso"
+      },
+      {
+        "prefix": "Categoria:",
+        "description": "devoluciones | presupuesto | pedido | otro"
+      },
+      {
+        "prefix": "Decision:",
+        "description": "aceptar | rechazar | informar | abstenerse"
+      },
+      {
+        "prefix": "Fuente:",
+        "description": "Documento y apartado que respaldan la respuesta"
+      }
+    ]
+  },
+  "lm": null,
+  "metadata": {
+    "dependency_versions": {
+      "python": "3.14",
+      "dspy": "3.5.1",
+      "cloudpickle": "3.1"
+    }
+  }
+}

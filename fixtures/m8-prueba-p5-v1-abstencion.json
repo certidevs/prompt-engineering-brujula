@@ -1,0 +1,52 @@
+{
+  "fixture": "m8-prueba-p5-v1-abstencion",
+  "creado": "2026-12-23",
+  "modelo": "gpt-6-luna",
+  "prompt_sha": "a93dab86f53b",
+  "esquema_sha": "318491eb538c",
+  "latencia_seg": 2.86,
+  "respuesta": {
+    "status": "completed",
+    "model": "gpt-6-luna",
+    "output": [
+      {
+        "content": [],
+        "id": "rs_04437ff004069ef7006b2b8e58b6e087d28a19525b7d5392b0",
+        "summary": [],
+        "type": "reasoning"
+      },
+      {
+        "content": [
+          {
+            "annotations": [],
+            "logprobs": [],
+            "text": "{\"categoria\":\"devoluciones\",\"decision\":\"abstenerse\",\"fuente\":\"Política de devoluciones (Versión 1), apartados 1 y 2\",\"cita\":\"Los clientes pueden devolver cualquier producto de montaña comprado en tienda o en la web en un plazo de 30 días naturales desde la fecha de entrega. El artículo debe encontrarse sin usar y dentro de su embalaje original. No se exige conservar la etiqueta de cartón si el producto no presenta señales de uso.\",\"respuesta\":\"La prenda cumple las condiciones de estado y no necesita conservar la etiqueta de cartón. No puedo confirmar si está dentro del plazo, porque la política cuenta los 30 días desde la entrega y el pedido no indica esa fecha.\"}",
+            "type": "output_text"
+          }
+        ],
+        "id": "msg_04437ff004069ef7006b2b8e58c2cc87d297a9f0611587ccbe",
+        "phase": "final_answer",
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+      }
+    ],
+    "usage": {
+      "input_tokens": 769,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 337,
+      "output_tokens_details": {
+        "reasoning_tokens": 175
+      },
+      "total_tokens": 1106
+    },
+    "incomplete_details": null
+  }
+}

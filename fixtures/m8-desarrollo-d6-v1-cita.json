@@ -1,0 +1,52 @@
+{
+  "fixture": "m8-desarrollo-d6-v1-cita",
+  "creado": "2026-12-23",
+  "modelo": "gpt-6-luna",
+  "prompt_sha": "244d0b7a296a",
+  "esquema_sha": "318491eb538c",
+  "latencia_seg": 1.54,
+  "respuesta": {
+    "status": "completed",
+    "model": "gpt-6-luna",
+    "output": [
+      {
+        "content": [],
+        "id": "rs_035a14e923fd8931006b2b8e193ca087d288be8d92a6b4a718",
+        "summary": [],
+        "type": "reasoning"
+      },
+      {
+        "content": [
+          {
+            "annotations": [],
+            "logprobs": [],
+            "text": "{\"categoria\":\"devoluciones\",\"decision\":\"informar\",\"fuente\":\"Brújula · Política de devoluciones (Versión 1), apartado 4. Reembolso\",\"cita\":\"El importe se abona en el mismo medio de pago en un plazo máximo de 7 días laborables tras la revisión del artículo en almacén.\",\"respuesta\":\"El reembolso se abona en un plazo máximo de 7 días laborables después de revisar el artículo en almacén.\"}",
+            "type": "output_text"
+          }
+        ],
+        "id": "msg_035a14e923fd8931006b2b8e194aa887d2993bd45acdb446f7",
+        "phase": "final_answer",
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+      }
+    ],
+    "usage": {
+      "input_tokens": 650,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 149,
+      "output_tokens_details": {
+        "reasoning_tokens": 39
+      },
+      "total_tokens": 799
+    },
+    "incomplete_details": null
+  }
+}

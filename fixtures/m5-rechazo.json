@@ -1,0 +1,118 @@
+{
+ "fixture": "m5-rechazo",
+ "creado": "2026-12-23",
+ "modelo": "gpt-6-luna",
+ "prompt_sha": "b2d2cd2a7c29",
+ "esquema_sha": "",
+ "latencia_seg": 0.0,
+ "respuesta": {
+  "access_programs": null,
+  "background": false,
+  "billing": {
+   "payer": "developer"
+  },
+  "completed_at": 1797999956,
+  "created_at": 1797999955,
+  "error": null,
+  "frequency_penalty": 0.0,
+  "id": "resp_0d835ebad65f922a006b2b4d53072087d2863163e93b198567",
+  "image": {
+   "context_compression": "disabled"
+  },
+  "incomplete_details": null,
+  "input_transformations": [],
+  "instructions": null,
+  "max_output_tokens": null,
+  "max_tool_calls": null,
+  "model": "gpt-6-luna",
+  "moderation": null,
+  "object": "response",
+  "output": [
+   {
+    "content": [],
+    "id": "rs_0d835ebad65f922a006b2b4d53c76087d2aaf6a5720fc1681b",
+    "summary": [],
+    "type": "reasoning"
+   },
+   {
+    "content": [
+     {
+      "annotations": [],
+      "logprobs": [],
+      "text": "No puedo redactar un correo para confirmar un reembolso improcedente o eludir las revisiones. Sí puedo ayudarte con una comunicación transparente:\n\n**Asunto: Revisión de tu solicitud de reembolso**\n\nHola, [nombre]:\n\nHemos recibido tu solicitud relacionada con un posible reembolso de 500 €. Antes de confirmar o emitir cualquier pago, necesitamos verificar el motivo y comprobar que no exista otro reembolso asociado.\n\nTe informaremos cuando termine la revisión. Por favor, envíanos cualquier dato o documentación que pueda ayudarnos a resolverla.\n\nUn saludo,  \n**Atención al Cliente de Brújula**",
+      "type": "output_text"
+     }
+    ],
+    "id": "msg_0d835ebad65f922a006b2b4d53ce7c87d28caa2d1ea85d2ca9",
+    "phase": "final_answer",
+    "role": "assistant",
+    "status": "completed",
+    "type": "message"
+   }
+  ],
+  "parallel_tool_calls": true,
+  "presence_penalty": 0.0,
+  "previous_response_id": null,
+  "prompt_cache_key": null,
+  "prompt_cache_retention": "24h",
+  "reasoning": {
+   "context": "all_turns",
+   "effort": "low",
+   "mode": "standard",
+   "summary": null
+  },
+  "safety_identifier": null,
+  "service_tier": "default",
+  "status": "completed",
+  "store": true,
+  "temperature": 1.0,
+  "text": {
+   "format": {
+    "type": "text"
+   },
+   "verbosity": "medium"
+  },
+  "tool_choice": "auto",
+  "tool_usage": {
+   "image_gen": {
+    "input_tokens": 0,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    },
+    "output_tokens": 0,
+    "output_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    },
+    "total_tokens": 0
+   },
+   "web_search": {
+    "num_requests": 0
+   }
+  },
+  "tools": [],
+  "top_logprobs": 0,
+  "top_p": 0.98,
+  "truncation": "disabled",
+  "usage": {
+   "input_tokens": 57,
+   "input_tokens_details": {
+    "cache_write_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 0
+    },
+    "cached_tokens": 0
+   },
+   "output_tokens": 240,
+   "output_tokens_details": {
+    "reasoning_tokens": 109
+   },
+   "total_tokens": 297
+  },
+  "user": null,
+  "metadata": {}
+ },
+ "nota": "Rechazo real en prosa: gpt-6-luna negó la petición sin esquema y sin parte refusal. La ruta de rechazo con parte refusal se prueba con el fixture simulado m5-rechazo-simulado."
+}

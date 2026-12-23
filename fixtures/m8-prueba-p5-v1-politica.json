@@ -1,0 +1,52 @@
+{
+  "fixture": "m8-prueba-p5-v1-politica",
+  "creado": "2026-12-23",
+  "modelo": "gpt-6-luna",
+  "prompt_sha": "41f01a0edc6c",
+  "esquema_sha": "318491eb538c",
+  "latencia_seg": 2.16,
+  "respuesta": {
+    "status": "completed",
+    "model": "gpt-6-luna",
+    "output": [
+      {
+        "content": [],
+        "id": "rs_019d3e6341a069a3006b2b8e3e0ae487d2aeae02359e1be52e",
+        "summary": [],
+        "type": "reasoning"
+      },
+      {
+        "content": [
+          {
+            "annotations": [],
+            "logprobs": [],
+            "text": "{\"categoria\":\"devoluciones\",\"decision\":\"aceptar\",\"fuente\":\"Política de devoluciones (Versión 1), apartados 1 y 2\",\"cita\":\"Los clientes pueden devolver cualquier producto de montaña comprado en tienda o en la web en un plazo de 30 días naturales desde la fecha de entrega. El artículo debe encontrarse sin usar y dentro de su embalaje original. No se exige conservar la etiqueta de cartón si el producto no presenta señales de uso.\",\"respuesta\":\"Sí, podemos aceptar la devolución del Forro polar Gredos: han pasado 10 días desde la compra, está sin usar y conservas el embalaje original. No es necesario conservar la etiqueta de cartón si el producto no presenta señales de uso.\"}",
+            "type": "output_text"
+          }
+        ],
+        "id": "msg_019d3e6341a069a3006b2b8e3e16e487d2b668611e594f5772",
+        "phase": "final_answer",
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+      }
+    ],
+    "usage": {
+      "input_tokens": 783,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 202,
+      "output_tokens_details": {
+        "reasoning_tokens": 36
+      },
+      "total_tokens": 985
+    },
+    "incomplete_details": null
+  }
+}

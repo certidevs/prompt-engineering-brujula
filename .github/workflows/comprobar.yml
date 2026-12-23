@@ -1,0 +1,32 @@
+name: comprobar
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Instalar las bibliotecas
+        run: uv sync --locked
+
+      - name: Ejecutar las pruebas
+        run: uv run --locked pytest
+
+      - name: Ejecutar la demostración con fixtures
+        run: uv run --locked python -m brujula_prompt demo --fixture
+
+      - name: Comprobar que las soluciones de las prácticas pasan
+        run: |
+          for solucion in practicas/soluciones/*/*.py; do
+            echo "::group::$solucion"
+            uv run --locked python "$solucion"
+            echo "::endgroup::"
+          done
