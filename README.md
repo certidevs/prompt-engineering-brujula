@@ -110,6 +110,19 @@ La segunda lleva la carpeta de políticas de Brújula, que este repositorio
 incluye en `lecciones/modulo05/documentacion/politicas`.
 `tests/test_lecciones_m5.py` los prueba sin red.
 
+Sin clave, los cuatro scripts de salidas estructuradas funcionan con
+[Ollama](https://ollama.com/download), gratis y en tu ordenador. Descarga el
+modelo (`ollama pull gemma3:4b`, unos 3,4 GB) y guarda estas tres líneas en el
+`.env`:
+
+```ini
+OPENAI_BASE_URL=http://localhost:11434/v1
+OPENAI_API_KEY=ollama
+BRUJULA_MODELO=gemma3:4b
+```
+
+`prompt_caching.py` mide la caché de la API de OpenAI y sí necesita una clave.
+
 ## Mensajes para copiar en un chat
 
 `mensajes/NN-<módulo>/NN-<lección>.md` reúne los mensajes que las lecciones de

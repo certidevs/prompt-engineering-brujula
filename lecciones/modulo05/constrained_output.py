@@ -51,16 +51,14 @@ def pedir(esquema: dict) -> tuple[str, str]:
     """Devuelve (estado, texto): el objeto JSON o el mensaje de error de la API."""
     cuerpo = {
         "model": MODELO,
-        "input": [
-            {"role": "developer", "content": INSTRUCCIONES},
-            {"role": "user", "content": CONSULTA},
-        ],
+        "instructions": INSTRUCCIONES,
+        "input": CONSULTA,
         "text": {"format": {"type": "json_schema", "name": "decision", "strict": True,
                             "schema": esquema}},
         "reasoning": {"effort": "low"},
     }
     cabeceras = {"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"}
-    respuesta = httpx.post(URL, json=cuerpo, headers=cabeceras, timeout=90)
+    respuesta = httpx.post(URL, json=cuerpo, headers=cabeceras, timeout=300)
     datos = respuesta.json()
     if respuesta.status_code >= 400:
         return f"HTTP {respuesta.status_code}", datos["error"]["message"]

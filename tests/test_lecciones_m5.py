@@ -90,6 +90,28 @@ def test_generacion_json_recorre_los_tres_casos(monkeypatch, capsys):
     assert "incompleta (status de la API: incomplete)" in capsys.readouterr().out
 
 
+def test_generacion_json_no_revienta_con_un_json_cortado_que_llega_como_completo():
+    s = cargar("generacion_json")
+    estado, motivo = s.leer(salida('{"categoria": "devoluciones", "decision": "ace'))
+    assert estado == "incompleta" and "no es un JSON entero" in motivo
+    estado, motivo = s.leer(salida(""))
+    assert estado == "incompleta"
+
+
+@pytest.mark.parametrize("nombre,fixture", [
+    ("generacion_json", "m5-generacion-json"), ("esquemas_restricciones", "m5-presupuesto-valido"),
+    ("extraccion_datos", "m5-extraccion"), ("constrained_output", "m5-generacion-json"),
+])
+def test_las_instrucciones_van_aparte_de_la_consulta(monkeypatch, capsys, nombre, fixture):
+    """Ollama no hace caso al rol `developer`: la política va en `instructions`, que vale también en OpenAI."""
+    s = cargar(nombre)
+    enviados = contesta(monkeypatch, lambda c: (200, respuesta_de(fixture)))
+    s.main()
+    for cuerpo in enviados:
+        assert cuerpo["instructions"] == s.INSTRUCCIONES
+        assert isinstance(cuerpo["input"], str) and cuerpo["input"] != s.INSTRUCCIONES
+
+
 def test_presupuesto_usa_el_documento_y_el_prompt_del_repositorio():
     s = cargar("esquemas_restricciones")
     assert s.DOCUMENTO == datos.presupuesto("norte-express").strip()

@@ -74,10 +74,8 @@ ESQUEMA = {
 def pedir(consulta: str, limite: int | None = None) -> dict:
     cuerpo = {
         "model": MODELO,
-        "input": [
-            {"role": "developer", "content": INSTRUCCIONES},
-            {"role": "user", "content": consulta},
-        ],
+        "instructions": INSTRUCCIONES,
+        "input": consulta,
         "text": {
             "format": {"type": "json_schema", "name": "decision", "strict": True, "schema": ESQUEMA}
         },
@@ -86,7 +84,7 @@ def pedir(consulta: str, limite: int | None = None) -> dict:
     if limite:
         cuerpo["max_output_tokens"] = limite
     clave = os.environ["OPENAI_API_KEY"]
-    respuesta = httpx.post(URL, json=cuerpo, headers={"Authorization": f"Bearer {clave}"}, timeout=90)
+    respuesta = httpx.post(URL, json=cuerpo, headers={"Authorization": f"Bearer {clave}"}, timeout=300)
     if respuesta.status_code >= 400:
         raise SystemExit(f"HTTP {respuesta.status_code}: {respuesta.json()['error']['message']}")
     return respuesta.json()
@@ -103,7 +101,10 @@ def leer(r: dict) -> tuple[str, object]:
     for parte in partes:
         if parte["type"] == "refusal":
             return "rechazo", parte["refusal"]
-    return "completa", json.loads(texto)
+    try:
+        return "completa", json.loads(texto)
+    except json.JSONDecodeError:  # hay servidores que dan por completa una respuesta cortada
+        return "incompleta", f"el texto no es un JSON entero y no se usa. Acaba en: {texto[-60:]}"
 
 
 def main() -> None:

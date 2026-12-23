@@ -59,16 +59,14 @@ class Presupuesto(BaseModel):
 def pedir(consulta: str) -> Presupuesto:
     cuerpo = {
         "model": MODELO,
-        "input": [
-            {"role": "developer", "content": INSTRUCCIONES},
-            {"role": "user", "content": consulta},
-        ],
+        "instructions": INSTRUCCIONES,
+        "input": consulta,
         "text": {"format": {"type": "json_schema", "name": "presupuesto", "strict": True,
                             "schema": Presupuesto.model_json_schema()}},
         "reasoning": {"effort": "low"},
     }
     cabeceras = {"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"}
-    respuesta = httpx.post(URL, json=cuerpo, headers=cabeceras, timeout=90)
+    respuesta = httpx.post(URL, json=cuerpo, headers=cabeceras, timeout=300)
     respuesta.raise_for_status()
     datos = respuesta.json()
     if datos["status"] != "completed":

@@ -66,16 +66,14 @@ DESCRITO["properties"]["fecha_entrega"]["description"] = (
 def extraer(documento: str, esquema: dict = ESQUEMA) -> dict:
     cuerpo = {
         "model": MODELO,
-        "input": [
-            {"role": "developer", "content": INSTRUCCIONES},
-            {"role": "user", "content": documento},
-        ],
+        "instructions": INSTRUCCIONES,
+        "input": documento,
         "text": {"format": {"type": "json_schema", "name": "extraccion", "strict": True,
                             "schema": esquema}},
         "reasoning": {"effort": "low"},
     }
     cabeceras = {"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"}
-    respuesta = httpx.post(URL, json=cuerpo, headers=cabeceras, timeout=90)
+    respuesta = httpx.post(URL, json=cuerpo, headers=cabeceras, timeout=300)
     respuesta.raise_for_status()
     datos = respuesta.json()
     if datos["status"] != "completed":
