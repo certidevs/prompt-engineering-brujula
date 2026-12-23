@@ -1,4 +1,4 @@
-# Redactar datos ficticios antes de pedir ayuda al chat
+# Quitar los datos personales antes de pedir ayuda al chat
 
 Mensajes de esta lección para copiar en un chat (ChatGPT, Claude, Gemini o Copilot).
 Cópialos tal cual, en el orden de la lección. La explicación de cada uno
