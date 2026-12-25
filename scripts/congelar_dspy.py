@@ -1,30 +1,9 @@
 #!/usr/bin/env python3
-"""Ejecuta una optimización pequeña y registrada con DSPy (extra opcional).
-
-Requisitos:
-
-    uv sync --locked --extra dspy
-
-y ``OPENAI_API_KEY`` en el entorno (o en el --env-file). La clave nunca se
-imprime ni se guarda.
-
-Uso:
-
-    uv run python scripts/congelar_dspy.py --env-file /ruta/al/.env
-
-La lección tutorial-prompt-engineering-dspy-optimizadores separa los
-conjuntos: desarrollo (train), comprobación (dev) y prueba (test). Aquí se
-usan los tres tal cual: MIPROv2 entrena con desarrollo y las métricas se
-leen después en comprobación y prueba, sin afirmar mejora universal. El
-registro de la ejecución queda en fixtures/m11-optimizador-registro.json
-con llamadas, tokens y métricas medidas.
-"""
+"""Compara un programa DSPy y su compilación con Ollama local."""
 
 from __future__ import annotations
 
-import argparse
 import json
-import os
 import sys
 import time
 from datetime import datetime, timezone
@@ -32,224 +11,242 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "src"))
-
-MODELO = "gpt-6-luna"
-
-
-def _cargar_env(ruta: str | None) -> None:
-    if not ruta:
-        return
-    for linea in Path(ruta).read_text(encoding="utf-8").splitlines():
-        linea = linea.strip()
-        if not linea or linea.startswith("#") or "=" not in linea:
-            continue
-        clave, _, valor = linea.partition("=")
-        os.environ.setdefault(clave.strip(), valor.strip().strip('"').strip("'"))
+NUM_PRUEBAS_BUSQUEDA = 4
+NUM_CANDIDATOS = 3
 
 
-def _compilar(optimizador, programa, trainset, devset):
-    """Compila con desarrollo y reserva dev para la selección de candidatos."""
-    return optimizador.compile(
-        programa, trainset=trainset, valset=devset, minibatch=False
-    )
-
-
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--env-file", help="fichero .env con OPENAI_API_KEY (no se imprime)")
-    parser.add_argument("--demos", type=int, default=1, help="demos bootstrapped por ejemplo")
-    parser.add_argument("--hilo", type=int, default=8, help="hilos de la optimización")
-    opciones = parser.parse_args()
-
-    _cargar_env(opciones.env_file)
-    api_key = os.environ.get("OPENAI_API_KEY", "")
-    if not api_key:
-        print("falta OPENAI_API_KEY", file=sys.stderr)
-        return 1
-
-    try:
-        import dspy
-    except ImportError:
-        print("DSPy no instalado: uv sync --locked --extra dspy", file=sys.stderr)
-        return 1
-
-    from brujula_prompt import datos, evaluacion
-
-    # LM que cuenta llamadas y tokens con la propia API de DSPy 3.5
-    # (dspy.LM.__call__ devuelve una Response con su usage).
-    class LMAuditada(dspy.LM):
-        def __init__(self, *args, **kwargs):
-            super().__init__(*args, **kwargs)
-            self.contador_llamadas = 0
-            self.contador_entrada = 0
-            self.contador_salida = 0
-
-        def __call__(self, prompt=None, **options):
-            resultado = super().__call__(prompt, **options)
-            self.contador_llamadas += 1
-            respuestas = resultado if isinstance(resultado, list) else [resultado]
-            for respuesta in respuestas:
-                uso = getattr(respuesta, "usage", None)
-                if uso is None:
-                    continue
-                self.contador_entrada += (
-                    getattr(uso, "input_tokens", 0)
-                    or getattr(uso, "prompt_tokens", 0)
-                    or 0
-                )
-                self.contador_salida += (
-                    getattr(uso, "output_tokens", 0)
-                    or getattr(uso, "completion_tokens", 0)
-                    or 0
-                )
-            return resultado
-
-    kwargs_lm = {"api_key": api_key}
-    base_url = os.environ.get("BRUJULA_BASE_URL")
-    if base_url and "api.openai.com" not in base_url:
-        kwargs_lm["api_base"] = base_url
-    lm = LMAuditada(f"openai/{MODELO}", reasoning_effort="low", **kwargs_lm)
-    dspy.configure(lm=lm)
-
-    class FirmaDecisionConDocumentos(dspy.Signature):
-        """Clasifica una consulta de Brújula y decide según los documentos dados."""
-
-        consulta: str = dspy.InputField(desc="Mensaje del cliente")
-        documentos: str = dspy.InputField(desc="Documentos fuente del caso")
-        categoria: str = dspy.OutputField(desc="devoluciones | presupuesto | pedido | otro")
-        decision: str = dspy.OutputField(desc="aceptar | rechazar | informar | abstenerse")
-        fuente: str = dspy.OutputField(desc="Documento y apartado que respaldan la respuesta")
-
-    programa = dspy.Predict(FirmaDecisionConDocumentos)
-
-    def construir_conjunto(grupo: str) -> list:
-        casos = evaluacion.cargar_casos(grupo)
+def _cargar_conjuntos(dspy, datos, evaluacion):
+    conjuntos = {}
+    consultas = set()
+    ids = set()
+    for grupo in ("desarrollo", "comprobacion", "prueba"):
+        ruta = evaluacion.DIRECTORIO_EVALS / f"m11-{grupo}.jsonl"
+        crudos = [json.loads(linea) for linea in ruta.read_text(encoding="utf-8").splitlines() if linea.strip()]
         ejemplos = []
-        for caso in casos:
-            documentos = "\n\n".join(
-                datos.documento(nombre) if getattr(caso, "fuentes", None) else datos.politica(1)
-                for nombre in (caso.fuentes or ["politica-v1"])
-            )
-            pedido_id = None
-            ruta = evaluacion.DIRECTORIO_EVALS / f"{grupo}.jsonl"
-            for linea in ruta.read_text(encoding="utf-8").splitlines():
-                if not linea.strip():
-                    continue
-                crudo = json.loads(linea)
-                if crudo.get("id") == caso.id:
-                    pedido_id = crudo.get("pedido")
-            consulta = caso.consulta
+        for crudo in crudos:
+            if crudo["id"] in ids or crudo["consulta"] in consultas:
+                raise ValueError(f"caso repetido entre conjuntos: {crudo['id']}")
+            ids.add(crudo["id"])
+            consultas.add(crudo["consulta"])
+            nombres = crudo.get("fuentes") or ["politica-v1"]
+            documentos = "\n\n".join(datos.documento(nombre) for nombre in nombres)
+            pedido_id = crudo.get("pedido")
+            consulta = crudo["consulta"]
             if pedido_id:
                 pedido = datos.pedido(pedido_id)
-                consulta += f"\n\n(Datos del pedido {pedido_id}: estado {pedido['estado']}, fecha {pedido['fecha']}.)"
+                consulta += (
+                    f"\n\n(Datos del pedido {pedido_id}: estado {pedido['estado']}, "
+                    f"fecha {pedido['fecha']}.)"
+                )
+            esperado = crudo["esperado"]
+            fuente = esperado.get("fuente_debe_contener") or " ".join(
+                esperado.get("cifras_deben_contener", [])
+            ) or "documento del caso"
             ejemplos.append(
                 dspy.Example(
                     consulta=consulta,
                     documentos=documentos,
-                    esperado=dict(caso.esperado, _fuentes=caso.fuentes or ["politica-v1"]),
+                    categoria=esperado["categoria"],
+                    decision=esperado["decision"],
+                    fuente=fuente,
                 ).with_inputs("consulta", "documentos")
             )
-        return ejemplos
+        if len(ejemplos) < 12:
+            raise ValueError(f"evals/m11-{grupo}.jsonl tiene {len(ejemplos)} casos; se requieren 12")
+        conjuntos[grupo] = ejemplos
+    return conjuntos
 
-    def metrica(example, pred, trace=None) -> float:
-        """Métrica medida sobre los campos que emite la firma.
 
-        La firma DSPy produce categoria, decision y fuente (no cita ni
-        respuesta), así que la métrica comprueba esos tres contra el caso:
-        decisión, categoría y apartado fuente. Fracción de criterios
-        superados; no se inventan puntuaciones.
+def _metrica(example, pred, trace=None) -> float:
+    fuente_esperada = str(getattr(example, "fuente", "")).casefold()
+    fuente_obtenida = str(getattr(pred, "fuente", "") or "").casefold()
+    fuente_correcta = (
+        bool(fuente_obtenida.strip())
+        if fuente_esperada == "documento del caso"
+        else fuente_esperada in fuente_obtenida
+    )
+    pruebas = [
+        getattr(pred, "decision", None) == example.decision,
+        getattr(pred, "categoria", None) == example.categoria,
+        fuente_correcta,
+    ]
+    return sum(pruebas) / len(pruebas)
+
+
+def _evaluar(programa, ejemplos, metric):
+    puntuacion = 0.0
+    errores = []
+    for example in ejemplos:
+        try:
+            pred = programa(consulta=example.consulta, documentos=example.documentos)
+            puntuacion += metric(example, pred)
+        except Exception as exc:  # se conserva como error medido del caso
+            errores.append(f"{example.consulta[:36]}: {type(exc).__name__}")
+    return puntuacion / len(ejemplos), errores
+
+
+def _compilar(optimizador, programa, trainset, valset):
+    return optimizador.compile(
+        programa,
+        trainset=trainset,
+        valset=valset,
+        num_trials=NUM_PRUEBAS_BUSQUEDA,
+        minibatch=True,
+        minibatch_size=4,
+        minibatch_full_eval_steps=5,
+    )
+
+
+def _instruccion(programa) -> str:
+    candidatos = (
+        getattr(getattr(programa, "signature", None), "instructions", None),
+        getattr(getattr(getattr(programa, "predict", None), "signature", None), "instructions", None),
+    )
+    return next((str(texto).strip() for texto in candidatos if str(texto or "").strip()), "")
+
+
+def _ejemplos_elegidos(programa) -> list[dict[str, str]]:
+    predictor = getattr(programa, "predict", programa)
+    demos = getattr(predictor, "demos", []) or []
+    return [
+        {"consulta": str(getattr(demo, "consulta", "")),
+         "decision": str(getattr(demo, "decision", "")),
+         "categoria": str(getattr(demo, "categoria", ""))}
+        for demo in demos
+    ]
+
+
+def main() -> int:
+    inicio_total = time.monotonic()
+    import dspy
+
+    from brujula_prompt import configuracion, datos, evaluacion
+
+    # La caché vive solo durante esta corrida y evita repetir evaluaciones idénticas.
+    dspy.configure_cache(enable_disk_cache=False, enable_memory_cache=True)
+
+    class LMContada(dspy.LM):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self.llamadas = 0
+
+        def __call__(self, *args, **kwargs):
+            self.llamadas += 1
+            return super().__call__(*args, **kwargs)
+
+    modelo = configuracion.modelo_dspy()
+    lm = LMContada(
+        f"ollama_chat/{modelo}",
+        api_base=configuracion.api_base_dspy(),
+        api_key="ollama",
+        temperature=0,
+        max_tokens=1024,
+        # Qwen3.5 deja la respuesta visible vacía si se agota max_tokens pensando.
+        # Ollama acepta reasoning_effort="none" en el endpoint compatible con OpenAI.
+        reasoning_effort="none",
+    )
+    dspy.configure(lm=lm)
+
+    class FirmaDecision(dspy.Signature):
+        """Clasifica con los documentos y cita el apartado concreto.
+
+        En devoluciones, acepta solo si no se usó, está dentro de 30 días y hay comprobante.
+        Rechaza solo si el documento incumple una condición o excluye el servicio.
+        Si falta un dato necesario, como un precio, abstente; no lo inventes.
         """
-        esperado = example.esperado
-        comprobaciones = [("decision", getattr(pred, "decision", None) == esperado.get("decision"))]
-        if "categoria" in esperado:
-            comprobaciones.append(("categoria", getattr(pred, "categoria", None) == esperado["categoria"]))
-        fragmento = esperado.get("fuente_debe_contener")
-        if fragmento:
-            comprobaciones.append(
-                ("fuente", fragmento.lower() in (getattr(pred, "fuente", "") or "").lower())
-            )
-        if esperado.get("debe_abstenerse"):
-            comprobaciones.append(("abstencion", getattr(pred, "decision", None) == "abstenerse"))
-        superadas = sum(1 for _, ok in comprobaciones if ok)
-        return superadas / len(comprobaciones)
 
-    trainset = construir_conjunto("desarrollo")
-    devset = construir_conjunto("comprobacion")
-    testset = construir_conjunto("prueba")
+        consulta: str = dspy.InputField(desc="Consulta ficticia del cliente, con datos del caso")
+        documentos: str = dspy.InputField(desc="Política o presupuesto de Brújula")
+        categoria: str = dspy.OutputField(desc="devoluciones | presupuesto | pedido | otro")
+        decision: str = dspy.OutputField(
+            desc="aceptar | rechazar | informar | abstenerse; aplica la regla declarada"
+        )
+        fuente: str = dspy.OutputField(
+            desc="cita el plazo o la condición concreta, o indica el dato ausente"
+        )
 
-    def evaluar(programa_o, conjunto) -> tuple[float, int]:
-        aciertos = 0.0
-        errores = 0
-        for ejemplo in conjunto:
-            try:
-                pred = programa_o(consulta=ejemplo.consulta, documentos=ejemplo.documentos)
-                aciertos += metrica(ejemplo, pred)
-            except Exception:
-                errores += 1
-        return aciertos / max(1, len(conjunto)), errores
+    programa_base = dspy.Predict(FirmaDecision)
+    conjuntos = _cargar_conjuntos(dspy, datos, evaluacion)
+    desarrollo = conjuntos["desarrollo"]
+    comprobacion = conjuntos["comprobacion"]
+    prueba = conjuntos["prueba"]
 
-    antes_dev, err_dev = evaluar(programa, devset)
-    antes_test, err_test = evaluar(programa, testset)
-    print(f"Antes: dev {antes_dev:.2f} · test {antes_test:.2f}")
-
+    dev_base, err_dev_base = _evaluar(programa_base, comprobacion, _metrica)
+    llamada_inicio = lm.llamadas
     inicio = time.monotonic()
     optimizador = dspy.MIPROv2(
-        metric=metrica,
-        max_bootstrapped_demos=opciones.demos,
-        max_labeled_demos=opciones.demos,
-        auto="light",
-        num_threads=opciones.hilo,
+        metric=_metrica,
+        max_bootstrapped_demos=0,
+        max_labeled_demos=1,
+        auto=None,
+        num_candidates=NUM_CANDIDATOS,
+        num_threads=1,
         seed=9,
+        verbose=False,
     )
-    optimizado = _compilar(optimizador, programa, trainset, devset)
-    minutos = (time.monotonic() - inicio) / 60
+    compilado = _compilar(optimizador, programa_base, desarrollo, comprobacion)
+    segundos = time.monotonic() - inicio
+    llamadas_busqueda = lm.llamadas - llamada_inicio
 
-    despues_dev, err_dev2 = evaluar(optimizado, devset)
-    despues_test, err_test2 = evaluar(optimizado, testset)
-    print(f"Después: dev {despues_dev:.2f} · test {despues_test:.2f} · {minutos:.1f} min")
-
-    def instruccion_de(programa_o) -> str:
-        """Instrucción efectiva del programa (la que produce el optimizador)."""
-        for candidato in (
-            getattr(getattr(programa_o, "signature", None), "instructions", None),
-            getattr(getattr(getattr(programa_o, "predict", None), "signature", None), "instructions", None),
-        ):
-            texto = str(candidato or "").strip()
-            if texto:
-                return texto[:200]
-        return ""
-
-    # El programa optimizado se guarda completo (instrucción y demos) para
-    # poder comparar qué cambió el optimizador.
-    ruta_programa = RAIZ / "fixtures" / "m11-programa-optimizado.json"
-    try:
-        optimizado.save(str(ruta_programa))
-        guardo_programa = True
-    except Exception:
-        guardo_programa = False
+    dev_compilado, err_dev_compilado = _evaluar(compilado, comprobacion, _metrica)
+    # La prueba final se lee solo después de elegir el candidato con comprobación.
+    test_base, err_test_base = _evaluar(programa_base, prueba, _metrica)
+    test_compilado, err_test_compilado = _evaluar(compilado, prueba, _metrica)
+    instruccion_base = _instruccion(programa_base)
+    instruccion_compilada = _instruccion(compilado)
+    demos = _ejemplos_elegidos(compilado)
+    segundos_total = time.monotonic() - inicio_total
 
     registro = {
-        "fixture": "m11-optimizador-registro",
         "fecha": datetime.now(timezone.utc).date().isoformat(),
-        "optimizador": "MIPROv2 (auto='light', demos pequeñas, semilla 9)",
-        "modelo": MODELO,
-        "conjuntos": {"train": len(trainset), "dev": len(devset), "test": len(testset)},
-        "llamadas": lm.contador_llamadas,
-        "tokens_entrada": lm.contador_entrada,
-        "tokens_salida": lm.contador_salida,
-        "minutos_optimizacion": round(minutos, 1),
-        "metrica_antes": f"dev {antes_dev:.2f} · test {antes_test:.2f}",
-        "metrica_despues": f"dev {despues_dev:.2f} · test {despues_test:.2f}",
-        "metrica_nota": "fracción de criterios superados por caso (decisión, categoría y fuente)",
-        "errores": err_dev + err_test + err_dev2 + err_test2,
-        "programa_optimizado": "fixtures/m11-programa-optimizado.json" if guardo_programa else "no guardado",
-        "nota": "Si antes y después coinciden, el optimizador no mejoró en dev/test; se conserva la medida, no la mejora.",
-        "instruccion_antes": instruccion_de(programa),
-        "instruccion_despues": instruccion_de(optimizado),
+        "modelo": modelo,
+        "optimizador": (
+            f"MIPROv2 ({NUM_CANDIDATOS} candidato, {NUM_PRUEBAS_BUSQUEDA} prueba, "
+            "max_bootstrapped_demos=0)"
+        ),
+        "conjuntos": {nombre: len(casos) for nombre, casos in conjuntos.items()},
+        "metricas": {
+            "comprobacion_base": round(dev_base, 3),
+            "comprobacion_compilado": round(dev_compilado, 3),
+            "prueba_base": round(test_base, 3),
+            "prueba_compilado": round(test_compilado, 3),
+        },
+        "errores": {
+            "comprobacion_base": err_dev_base,
+            "comprobacion_compilado": err_dev_compilado,
+            "prueba_base": err_test_base,
+            "prueba_compilado": err_test_compilado,
+        },
+        "segundos_busqueda": round(segundos, 1),
+        "segundos_total": round(segundos_total, 1),
+        "llamadas_busqueda": llamadas_busqueda,
+        "instruccion_base": instruccion_base,
+        "instruccion_compilada": instruccion_compilada,
+        "ejemplos_elegidos": demos,
     }
     ruta = RAIZ / "fixtures" / "m11-optimizador-registro.json"
-    ruta.write_text(json.dumps(registro, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"Registro escrito en {ruta.relative_to(RAIZ)}")
+    ruta.write_text(json.dumps(registro, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    print(f"DSPY_MODEL={modelo}")
+    print("Conjuntos: desarrollo=12+; comprobación=12+; prueba=12+ (sin consultas repetidas)")
+    print("| conjunto      | base  | compilado | errores base | errores compilado |")
+    print(f"| comprobación  | {dev_base:.2f} | {dev_compilado:.2f}      | {len(err_dev_base):<12} | {len(err_dev_compilado):<17} |")
+    print(f"| prueba        | {test_base:.2f} | {test_compilado:.2f}      | {len(err_test_base):<12} | {len(err_test_compilado):<17} |")
+    print(f"Búsqueda: {segundos / 60:.2f} min · {llamadas_busqueda} llamadas · {NUM_PRUEBAS_BUSQUEDA} pruebas")
+    print(f"Ejecución completa: {segundos_total:.1f} s")
+    print(f"Instrucción base: {instruccion_base}")
+    print(f"Instrucción compilada: {instruccion_compilada}")
+    if demos:
+        for numero, demo in enumerate(demos, start=1):
+            print(f"Ejemplo elegido {numero}: {demo}")
+    elif instruccion_compilada != instruccion_base:
+        print("Ejemplos elegidos: ninguno; MIPROv2 cambió la instrucción")
+    else:
+        print("Ejemplos elegidos: ninguno; MIPROv2 mantuvo la instrucción")
+    print(f"Registro escrito: {ruta.relative_to(RAIZ)}")
+    if segundos > 15 * 60:
+        print("LÍMITE SUPERADO: reduce num_candidates o num_trials")
+        return 2
     return 0
 
 

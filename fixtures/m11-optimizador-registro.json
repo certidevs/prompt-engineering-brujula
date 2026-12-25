@@ -1,23 +1,34 @@
 {
- "fixture": "m11-optimizador-registro",
- "fecha": "2026-12-23",
- "optimizador": "MIPROv2 (auto='light', demos pequeñas, semilla 9)",
- "modelo": "gpt-6-luna",
- "conjuntos": {
-  "train": 6,
-  "dev": 6,
-  "test": 6
- },
- "llamadas": 74,
- "tokens_entrada": 58815,
- "tokens_salida": 11367,
- "minutos_optimizacion": 0.0,
- "metrica_antes": "dev 0.83 · test 0.89",
- "metrica_despues": "dev 0.83 · test 0.89",
- "metrica_nota": "fracción de criterios superados por caso (decisión, categoría y fuente)",
- "errores": 0,
- "programa_optimizado": "fixtures/m11-programa-optimizado.json",
- "nota": "Si antes y después coinciden, el optimizador no mejoró en dev/test; se conserva la medida, no la mejora.",
- "instruccion_antes": "Clasifica una consulta de Brújula y decide según los documentos dados.",
- "instruccion_despues": "Clasifica una consulta de Brújula y decide según los documentos dados."
+  "fecha": "2026-12-23",
+  "modelo": "qwen3.5:2b-q4_K_M",
+  "optimizador": "MIPROv2 (3 candidato, 4 prueba, max_bootstrapped_demos=0)",
+  "conjuntos": {
+    "desarrollo": 12,
+    "comprobacion": 12,
+    "prueba": 12
+  },
+  "metricas": {
+    "comprobacion_base": 0.611,
+    "comprobacion_compilado": 0.694,
+    "prueba_base": 0.639,
+    "prueba_compilado": 0.639
+  },
+  "errores": {
+    "comprobacion_base": [],
+    "comprobacion_compilado": [],
+    "prueba_base": [],
+    "prueba_compilado": []
+  },
+  "segundos_busqueda": 30.5,
+  "segundos_total": 65.7,
+  "llamadas_busqueda": 57,
+  "instruccion_base": "Clasifica con los documentos y cita el apartado concreto.\n\nEn devoluciones, acepta solo si no se usó, está dentro de 30 días y hay comprobante.\nRechaza solo si el documento incumple una condición o excluye el servicio.\nSi falta un dato necesario, como un precio, abstente; no lo inventes.",
+  "instruccion_compilada": "Clasifica con los documentos y cita el apartado concreto.\n\nEn devoluciones, acepta solo si no se usó, está dentro de 30 días y hay comprobante.\nRechaza solo si el documento incumple una condición o excluye el servicio.\nSi falta un dato necesario, como un precio, abstente; no lo inventes.",
+  "ejemplos_elegidos": [
+    {
+      "consulta": "Compré una camiseta de montaña hace 12 días, está sin usar y tengo el embalaje original. ¿Puedo devolverla?",
+      "decision": "aceptar",
+      "categoria": "devoluciones"
+    }
+  ]
 }

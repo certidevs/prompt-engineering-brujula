@@ -7,7 +7,7 @@ from pathlib import Path
 
 from brujula_prompt import demos
 from brujula_prompt import dspy_ejemplos
-from brujula_prompt.cliente import ClienteFixture, ClienteOpenAI
+from brujula_prompt.cliente import ClienteFixture, ClienteOllama, ClienteOpenAI
 
 
 @pytest.fixture
@@ -42,9 +42,9 @@ def test_demo_completa_offline(cliente):
 def test_dspy_intro_identifica_la_respuesta_congelada_como_fixture(cliente):
     texto = demos.dspy_introduccion(cliente)
 
-    assert "fixture histórica" in texto.lower()
-    assert "respuesta real" not in texto.lower()
-    assert "prueba local OK" in texto
+    assert "Fixture local para la forma de la respuesta" in texto
+    assert "no ejecuta DSPy ni Ollama" in texto
+    assert "comprobación de campos OK" in texto
 
 
 def test_dspy_intro_con_openai_ejecuta_la_ruta_dspy(monkeypatch):
@@ -54,17 +54,20 @@ def test_dspy_intro_con_openai_ejecuta_la_ruta_dspy(monkeypatch):
     def predecir(consulta, documentos, cliente_recibido):
         llamadas.append((consulta, documentos, cliente_recibido))
         return SimpleNamespace(
-            categoria="devoluciones", decision="aceptar", fuente="política v1"
+            categoria="presupuesto" if "seguro ampliado" in consulta else "devoluciones",
+            decision="abstenerse" if "seguro ampliado" in consulta else "aceptar",
+            fuente="el documento no fija el precio" if "seguro ampliado" in consulta else "política v1",
         )
 
     monkeypatch.setattr(dspy_ejemplos, "predecir", predecir)
     texto = demos.dspy_introduccion(cliente)
 
-    assert len(llamadas) == 1
+    assert len(llamadas) == 2
     assert llamadas[0][2] is cliente
-    assert "Respuesta actual de DSPy" in texto
+    assert "seguro ampliado" in llamadas[1][0]
+    assert "Ejecución actual con el modelo configurado" in texto
     assert "Fixture histórica" not in texto
-    assert "prueba local OK" in texto
+    assert "comprobación de dato ausente OK" in texto
 
 
 def test_compilacion_dspy_pasa_desarrollo_como_valset():
@@ -76,8 +79,14 @@ def test_compilacion_dspy_pasa_desarrollo_como_valset():
     llamadas = []
 
     class OptimizadorFalso:
-        def compile(self, programa, *, trainset, valset, minibatch):
-            llamadas.append((programa, trainset, valset, minibatch))
+        def compile(
+            self, programa, *, trainset, valset, num_trials, minibatch,
+            minibatch_size, minibatch_full_eval_steps,
+        ):
+            llamadas.append((
+                programa, trainset, valset, num_trials, minibatch,
+                minibatch_size, minibatch_full_eval_steps,
+            ))
             return "compilado"
 
     trainset = ["train"]
@@ -85,7 +94,38 @@ def test_compilacion_dspy_pasa_desarrollo_como_valset():
     resultado = modulo._compilar(OptimizadorFalso(), "programa", trainset, devset)
 
     assert resultado == "compilado"
-    assert llamadas == [("programa", trainset, devset, False)]
+    assert llamadas == [("programa", trainset, devset, 4, True, 4, 5)]
+
+
+def test_metrica_dspy_penaliza_una_fuente_incorrecta():
+    ruta = Path(__file__).parents[1] / "scripts" / "congelar_dspy.py"
+    spec = importlib.util.spec_from_file_location("congelar_dspy_metrica", ruta)
+    assert spec and spec.loader
+    modulo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modulo)
+    esperado = SimpleNamespace(
+        decision="aceptar", categoria="devoluciones", fuente="30 días naturales"
+    )
+    prediccion = SimpleNamespace(
+        decision="aceptar", categoria="devoluciones", fuente="14 días naturales"
+    )
+
+    assert modulo._metrica(esperado, prediccion) == pytest.approx(2 / 3)
+
+
+def test_registro_dspy_recoge_ejemplos_del_predict_directo():
+    ruta = Path(__file__).parents[1] / "scripts" / "congelar_dspy.py"
+    spec = importlib.util.spec_from_file_location("congelar_dspy_ejemplos", ruta)
+    assert spec and spec.loader
+    modulo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modulo)
+    programa = SimpleNamespace(
+        demos=[SimpleNamespace(consulta="¿Puedo devolverlo?", decision="aceptar", categoria="devoluciones")]
+    )
+
+    assert modulo._ejemplos_elegidos(programa) == [
+        {"consulta": "¿Puedo devolverlo?", "decision": "aceptar", "categoria": "devoluciones"}
+    ]
 
 
 def test_prompt_registry_asocia_commit_local_y_hash_a_cada_respuesta(cliente):
@@ -94,7 +134,44 @@ def test_prompt_registry_asocia_commit_local_y_hash_a_cada_respuesta(cliente):
     assert "v1 (commit " in texto
     assert "v2 (commit " in texto
     assert "sha " in texto
-    assert texto.count("origen: respuesta de fixture histórica; no se llama a la API") == 2
+    assert texto.count("origen: fixture histórica; no se llama al modelo") == 2
+
+
+def test_prompt_registry_local_compara_dos_versiones_en_dos_casos(monkeypatch):
+    cliente = ClienteOllama(modelo="qwen3.5:2b-q4_K_M")
+    llamadas = []
+    respuesta = (
+        "Esta respuesta de prueba ocupa más de ochenta caracteres y debe conservarse "
+        "de principio a fin; cierre íntegro."
+    )
+
+    def llamar(_cliente, peticion, fixture=None):
+        llamadas.append(peticion)
+        return SimpleNamespace(
+            objeto={
+                "decision": "informar",
+                "cita": "30 días naturales desde la entrega",
+                "respuesta": respuesta,
+            }
+        )
+
+    monkeypatch.setattr(ClienteOllama, "llamar", llamar)
+    texto = demos.prompt_registry(cliente)
+
+    assert len(llamadas) == 4
+    consultas = [peticion.mensajes[-1].texto for peticion in llamadas]
+    assert consultas[0] == (
+        "Compré las Botas Aneto en tienda el 10 de enero (entrega el mismo día) "
+        "y no las he usado; siguen en su embalaje original. Hoy es 20 de enero. "
+        "¿Pueden aceptar la devolución?"
+    )
+    assert consultas[0] == consultas[1]
+    assert consultas[2] == consultas[3]
+    assert consultas[0] != consultas[2]
+    assert "Caso 1: devolución con datos" in texto
+    assert "Caso 2: precio ausente" in texto
+    assert texto.count("sha ") == 4
+    assert respuesta in " ".join(texto.split())
 
 
 def test_plan_fixtures_cubre_las_demos():

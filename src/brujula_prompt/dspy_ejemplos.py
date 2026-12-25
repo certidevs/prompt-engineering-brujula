@@ -10,6 +10,8 @@ el proveedor fixture y muestran el código DSPy correspondiente.
 
 from __future__ import annotations
 
+from .configuracion import api_base_dspy, modelo_dspy
+
 try:  # pragma: no cover - depende del extra opcional
     import dspy  # noqa: F401
 
@@ -22,18 +24,45 @@ except ImportError:  # pragma: no cover
 # y ejecuta en modo real. Se conserva como texto para poder imprimirlo también
 # sin DSPy instalado.
 FIRMA_CODIGO = '''import dspy
+from brujula_prompt.configuracion import api_base_dspy, modelo_dspy
 
 
 class FirmaDecision(dspy.Signature):
-    """Clasifica una consulta de Brújula y decide según la política de la tienda."""
+    """Clasifica con los documentos y cita el apartado concreto.
 
-    consulta: str = dspy.InputField(desc="Mensaje del cliente")
-    documentos: str = dspy.InputField(desc="Texto de la política que se puede citar")
+    El campo decision debe ser exactamente aceptar, rechazar o abstenerse.
+    Usa aceptar en devoluciones solo si el producto no se usó, está dentro de
+    30 días y hay comprobante. Usa rechazar si incumple una condición o el
+    documento excluye el servicio. Usa abstenerse si falta un dato necesario,
+    por ejemplo el precio; no uses informar ni inventes el dato.
+    """
+
+    consulta: str = dspy.InputField(
+        desc="Mensaje ficticio del cliente, con datos del caso"
+    )
+    documentos: str = dspy.InputField(
+        desc="Política o presupuesto ficticio de Brújula"
+    )
     categoria: str = dspy.OutputField(desc="devoluciones | presupuesto | pedido | otro")
-    decision: str = dspy.OutputField(desc="aceptar | rechazar | informar | abstenerse")
-    fuente: str = dspy.OutputField(desc="Documento y apartado que respaldan la respuesta")
+    decision: str = dspy.OutputField(
+        desc="Escribe exactamente aceptar, rechazar o abstenerse según la Signature"
+    )
+    fuente: str = dspy.OutputField(
+        desc="cita el plazo o la condición concreta, o indica el dato ausente"
+    )
 
 
+modelo = modelo_dspy()
+lm = dspy.LM(
+    f"ollama_chat/{modelo}",
+    api_base=api_base_dspy(),
+    api_key="ollama",
+    temperature=0,
+    max_tokens=1024,
+    reasoning_effort="none",
+    cache=False,
+)
+dspy.configure(lm=lm)
 programa = dspy.Predict(FirmaDecision)
 '''
 
@@ -48,30 +77,58 @@ def firma():
     import dspy
 
     class FirmaDecision(dspy.Signature):
-        """Clasifica una consulta de Brújula y decide según la política de la tienda."""
+        """Clasifica con los documentos y cita el apartado concreto.
 
-        consulta: str = dspy.InputField(desc="Mensaje del cliente")
-        documentos: str = dspy.InputField(desc="Texto de la política que se puede citar")
+        El campo decision debe ser exactamente aceptar, rechazar o abstenerse.
+        Usa aceptar en devoluciones solo si el producto no se usó, está dentro de
+        30 días y hay comprobante. Usa rechazar si incumple una condición o el
+        documento excluye el servicio. Usa abstenerse si falta un dato necesario,
+        por ejemplo el precio; no uses informar ni inventes el dato.
+        """
+
+        consulta: str = dspy.InputField(
+            desc="Mensaje ficticio del cliente, con datos del caso"
+        )
+        documentos: str = dspy.InputField(
+            desc="Política o presupuesto ficticio de Brújula"
+        )
         categoria: str = dspy.OutputField(desc="devoluciones | presupuesto | pedido | otro")
-        decision: str = dspy.OutputField(desc="aceptar | rechazar | informar | abstenerse")
-        fuente: str = dspy.OutputField(desc="Documento y apartado que respaldan la respuesta")
+        decision: str = dspy.OutputField(
+            desc="Escribe exactamente aceptar, rechazar o abstenerse según la Signature"
+        )
+        fuente: str = dspy.OutputField(
+            desc="cita el plazo o la condición concreta, o indica el dato ausente"
+        )
 
     return FirmaDecision
 
 
 def predecir(consulta: str, documentos: str, cliente):
-    """Ejecuta la firma con el cliente real, sin pasar por el cliente fixture."""
+    """Ejecuta la firma con Ollama local o con el proveedor API elegido."""
     if not DSPY_DISPONIBLE:
         raise RuntimeError(
             "DSPy no está instalado: uv sync --locked --extra dspy"
         )
     import dspy
 
-    lm = dspy.LM(
-        f"openai/{cliente.modelo}",
-        api_key=cliente.api_key,
-        api_base=cliente.base_url,
-    )
+    from .cliente import ClienteOllama
+
+    if isinstance(cliente, ClienteOllama):
+        lm = dspy.LM(
+            f"ollama_chat/{modelo_dspy()}",
+            api_base=api_base_dspy(cliente.base_url),
+            api_key="ollama",
+            temperature=0,
+            max_tokens=1024,
+            reasoning_effort="none",
+            cache=False,
+        )
+    else:
+        lm = dspy.LM(
+            f"openai/{modelo_dspy()}",
+            api_key=cliente.api_key,
+            api_base=cliente.base_url,
+        )
     dspy.configure(lm=lm)
     programa = dspy.Predict(firma())
     return programa(consulta=consulta, documentos=documentos)

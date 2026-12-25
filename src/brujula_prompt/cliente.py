@@ -21,6 +21,8 @@ from pathlib import Path
 
 import httpx
 
+from .configuracion import modelo_dspy
+
 RAIZ_REPO = Path(__file__).resolve().parents[2]
 DIRECTORIO_FIXTURES = RAIZ_REPO / "fixtures"
 
@@ -286,6 +288,63 @@ class ClienteOpenAI:
         return interpretar(respuesta.json(), latencia, requiere_json=peticion.formato is not None)
 
 
+class ClienteOllama:
+    """Llama al servidor local de Ollama sin cuenta ni clave."""
+
+    def __init__(
+        self,
+        modelo: str | None = None,
+        base_url: str = "http://localhost:11434",
+        timeout: float = 180.0,
+        think: bool | None = None,
+    ):
+        self.modelo = modelo or modelo_dspy()
+        self.base_url = base_url.rstrip("/")
+        self.timeout = timeout
+        self.think = think
+
+    def llamar(self, peticion: Peticion, fixture: str | None = None) -> Resultado:
+        mensajes = [
+            {"role": "system" if mensaje.rol == "developer" else mensaje.rol,
+             "content": mensaje.texto}
+            for mensaje in peticion.mensajes
+        ]
+        cuerpo: dict = {
+            "model": self.modelo,
+            "messages": mensajes,
+            "stream": False,
+            "options": {"temperature": 0},
+        }
+        if self.think is not None:
+            cuerpo["think"] = self.think
+        if peticion.formato:
+            cuerpo["format"] = peticion.formato["esquema"]
+        inicio = time.monotonic()
+        try:
+            with httpx.Client(timeout=self.timeout) as cliente:
+                respuesta = cliente.post(f"{self.base_url}/api/chat", json=cuerpo)
+        except httpx.HTTPError as exc:
+            raise ErrorAPI(f"error de conexión con Ollama local: {exc}") from exc
+        latencia = time.monotonic() - inicio
+        if respuesta.status_code >= 400:
+            raise _error_http(respuesta)
+        cruda = respuesta.json()
+        texto = ((cruda.get("message") or {}).get("content") or "").strip()
+        objeto = None
+        if texto and peticion.formato:
+            try:
+                objeto = json.loads(texto)
+            except json.JSONDecodeError as exc:
+                invalido = EsquemaInvalido(f"la salida no es JSON válido: {exc}")
+                invalido.crudo = cruda
+                raise invalido from exc
+        uso = Uso(
+            entrada=int(cruda.get("prompt_eval_count") or 0),
+            salida=int(cruda.get("eval_count") or 0),
+        )
+        return Resultado(texto, objeto, uso, latencia, cruda)
+
+
 def _error_desde_estado(estado: int | None, mensaje: str, cuerpo: dict) -> ErrorAPI:
     """Traduce un estado HTTP a la excepción adecuada."""
     if estado == 401:
@@ -301,5 +360,6 @@ def _error_http(respuesta: httpx.Response) -> ErrorAPI:
         cuerpo = respuesta.json()
     except ValueError:
         cuerpo = {}
-    mensaje = (cuerpo.get("error") or {}).get("message") or respuesta.text[:200]
+    error = cuerpo.get("error")
+    mensaje = (error.get("message") if isinstance(error, dict) else error) or respuesta.text[:200]
     return _error_desde_estado(respuesta.status_code, mensaje, cuerpo)

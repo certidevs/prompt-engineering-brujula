@@ -58,7 +58,7 @@ La clave se lee del entorno; nunca se imprime ni se copia en fixtures.
 | `datos/` | CSV, políticas y presupuestos ficticios de Brújula |
 | `tests/` | pruebas de salida, abstención, citas, negocio y errores |
 | `promptfoo.yaml` | comparación A/B con Promptfoo (opcional, requiere clave) |
-| `scripts/` | congelación de fixtures y de una ejecución de DSPy (requieren clave) |
+| `scripts/` | congelación de fixtures (requiere clave) y los programas de DSPy del módulo 11, que usan Ollama |
 
 ## Subcomandos: un subcomando por lección
 
@@ -91,7 +91,8 @@ Módulo 11 (programar, optimizar y versionar prompts):
 | `prompt-registry` | Versionar un prompt y recuperar la versión usada |
 
 `demo` las ejecuta todas en orden; `demo --leccion <nombre>` ejecuta una;
-`demo --lista` las lista. Cada subcomando admite `--proveedor openai` para
+`demo --lista` las lista. `prompt-registry` admite también `--proveedor ollama`.
+Cada subcomando admite `--proveedor openai` para
 hacer llamadas reales (necesita `OPENAI_API_KEY` en el entorno; el modo por
 defecto es `fixture`).
 
@@ -211,31 +212,29 @@ antes de ejecutar nada.
   comparable al de `demo --proveedor openai`.
 - Promptfoo (`npx promptfoo@0.128.0 eval -c promptfoo.yaml`): reejecuta los
   casos de comparación A/B con la API real; mismo orden de magnitud.
-- El extra DSPy con optimizador (`scripts/congelar_dspy.py`) hizo 74 llamadas
-  en la ejecución congelada (unos 0,012 USD); el registro con llamadas,
-  tokens y métricas antes y después está en
-  `fixtures/m11-optimizador-registro.json`.
+- El optimizador DSPy del módulo 11 usa Ollama en tu ordenador y no gasta nada:
+  la ejecución guardada hizo 57 llamadas y tardó 65,7 s en total. Las métricas y
+  los tiempos están en `fixtures/m11-optimizador-registro.json`.
 
 Las lecciones y las pruebas en modo `fixture` no gastan nada: leen respuestas
 ya congeladas.
 
 ## DSPy y Promptfoo (extras opcionales)
 
-- **DSPy** pesa demasiado para un repositorio pequeño, así que vive en un
-  extra; incluye `optuna`, que MIPROv2 necesita:
+- **DSPy** pesa demasiado para un repositorio pequeño, así que se instala
+  aparte, con un extra; incluye `optuna`, que MIPROv2 necesita:
 
 ```bash
+ollama pull qwen3.5:2b-q4_K_M
 uv sync --locked --extra dspy
+uv run --locked --extra dspy python scripts/m11_introduccion.py
 uv run --locked --extra dspy python scripts/congelar_dspy.py
 ```
 
-  Las lecciones `dspy-introduccion` y `dspy-optimizadores` muestran el código
-  y ejecutan la tarea; el registro de una ejecución real (74 llamadas, unos
-  58.800 tokens de entrada y unos 11.400 de salida, en el orden de 0,012 USD
-  a la tarifa estándar) está en `fixtures/m11-optimizador-registro.json` y el
-  programa optimizado en `fixtures/m11-programa-optimizado.json`. En esa
-  ejecución el optimizador no mejoró sobre la línea base ni en comprobación ni
-  en prueba; se conserva la medida, no una mejora afirmada.
+  Las lecciones `dspy-introduccion` y `dspy-optimizadores` muestran el código y
+  ejecutan la tarea con el modelo local, sin clave ni saldo. En la ejecución
+  guardada, el optimizador subió la nota en comprobación (de 0,611 a 0,694) y la
+  dejó igual en prueba (0,639): con casos nuevos no hubo mejora.
 - **Promptfoo** es una herramienta Node; no es dependencia Python.
   `promptfoo.yaml` fija la comparación A/B de los prompts `decision-v1` y
   `decision-v2` sobre los casos de `evals/comprobacion.jsonl`. Requiere

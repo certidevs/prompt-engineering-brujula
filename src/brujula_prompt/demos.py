@@ -1,8 +1,8 @@
 """Las trece demostraciones: un subcomando por lección de los módulos 5, 8 y 11.
 
 Todas funcionan sin red ni clave con el proveedor fixture (respuestas reales
-congeladas en ``fixtures/``). Con ``--proveedor openai`` hacen llamadas
-reales y necesitan ``OPENAI_API_KEY`` fuera del repo.
+congeladas en ``fixtures/``). Las lecciones del módulo 11 admiten Ollama local
+con ``--proveedor ollama`` y no necesitan cuenta ni clave.
 
 La salida de cada demostración es corta y cabe en una terminal de 100 columnas.
 """
@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import difflib
 import hashlib
+import io
 import json
 import statistics
 import textwrap
@@ -18,6 +19,7 @@ import textwrap
 from . import datos, dspy_ejemplos, ejecuciones, esquemas, evaluacion, negocio, prompts
 from .cliente import (
     ClienteFixture,
+    ClienteOllama,
     ClienteOpenAI,
     ErrorBrujula,
     ErrorAPI,
@@ -701,83 +703,201 @@ def dspy_introduccion(cliente) -> str:
     salida.append("Firma (código real del repositorio, src/brujula_prompt/dspy_ejemplos.py):")
     for linea in dspy_ejemplos.FIRMA_CODIGO.strip().splitlines():
         salida.append(f"  {linea}")
-    caso = _caso("desarrollo", "d1")
-    docs = _documentos_para(caso)
-    consulta = _consulta_con_datos(caso)
-    if isinstance(cliente, ClienteOpenAI):
+    consulta = (
+        "Tengo unas botas sin usar, entregadas hace 14 días, y conservo el comprobante. "
+        "¿Puedo devolverlas?"
+    )
+    documentos = (
+        "Política de devoluciones v1: se aceptan productos sin usar dentro de los "
+        "30 días desde la entrega y se requiere el comprobante."
+    )
+    consulta_sin_dato = "¿Cuánto cuesta el seguro ampliado?"
+    documento_sin_dato = (
+        "Presupuesto ficticio: Norte Express ofrece seguro ampliado para paquetes "
+        "de más de 300 euros. El documento no indica su precio."
+    )
+    if isinstance(cliente, (ClienteOpenAI, ClienteOllama)):
         try:
-            resultado = dspy_ejemplos.predecir(consulta, "\n\n".join(docs), cliente)
+            resultado = dspy_ejemplos.predecir(consulta, documentos, cliente)
+            falta = dspy_ejemplos.predecir(consulta_sin_dato, documento_sin_dato, cliente)
         except (ImportError, RuntimeError) as exc:
             raise ErrorBrujula(str(exc)) from exc
-        objeto = {
-            "categoria": resultado.categoria,
-            "decision": resultado.decision,
-            "fuente": resultado.fuente,
-        }
-        salida.append("Respuesta actual de DSPy (consulta y política del caso):")
+        objeto = {campo: getattr(resultado, campo, "") for campo in ("categoria", "decision", "fuente")}
+        objeto_falta = {campo: getattr(falta, campo, "") for campo in ("categoria", "decision", "fuente")}
+        salida.append("Ejecución actual con el modelo configurado:")
     else:
-        developer = _developer(prompts.cargar("decision-v1"), "\n\n".join(docs))
+        caso = _caso("desarrollo", "d1")
+        consulta = _consulta_con_datos(caso)
+        documentos = "\n\n".join(_documentos_para(caso))
+        developer = _developer(prompts.cargar("decision-v1"), "\n\n".join(_documentos_para(caso)))
         peticion = _peticion(developer, consulta, "decision-brujula", "m5-generacion-json")
         resultado = cliente.llamar(peticion, fixture="m5-generacion-json")
         objeto = resultado.objeto or {}
-        salida.append("Fixture histórica (no es una llamada actual de DSPy):")
-    salida.append(f"  categoria={objeto.get('categoria')} decision={objeto.get('decision')} fuente={objeto.get('fuente')}")
-    # Comprobación local de los campos que declara la firma.
-    esperados = {"categoria": "devoluciones", "decision": "aceptar"}
-    fallos = [campo for campo, valor in esperados.items() if objeto.get(campo) != valor]
+        salida.append("Fixture local para la forma de la respuesta; no ejecuta DSPy ni Ollama:")
+    salida.append("Consulta con datos: " + consulta)
+    for campo in ("categoria", "decision", "fuente"):
+        salida.append(f"  {campo}={objeto.get(campo, '')}")
+    permitidos = {
+        "categoria": {"devoluciones", "presupuesto", "pedido", "otro"},
+        "decision": {"aceptar", "rechazar", "informar", "abstenerse"},
+    }
+    fallos = [campo for campo, valores in permitidos.items() if objeto.get(campo) not in valores]
+    if not str(objeto.get("fuente", "")).strip():
+        fallos.append("fuente vacía")
     if fallos:
-        salida.append(f"  prueba local FALLA en: {', '.join(fallos)}")
+        salida.append(f"  comprobación de campos FALLA: {', '.join(fallos)}")
     else:
-        salida.append("  prueba local OK: categoria y decision coinciden con lo esperado.")
+        salida.append("  comprobación de campos OK: tres campos presentes y vocabulario válido")
+    salida.append(f"Consulta sin dato: {consulta_sin_dato}")
+    salida.append(f"Documento: {documento_sin_dato}")
+    if isinstance(cliente, (ClienteOpenAI, ClienteOllama)):
+        for campo in ("categoria", "decision", "fuente"):
+            salida.append(f"  {campo}={objeto_falta.get(campo, '')}")
+        if objeto_falta.get("decision") == "abstenerse":
+            salida.append("  comprobación de dato ausente OK")
+        else:
+            salida.append("  comprobación de dato ausente FALLA")
+    else:
+        salida.append("  sin respuesta en modo fixture; ejecuta con --proveedor ollama")
+    if isinstance(cliente, (ClienteOpenAI, ClienteOllama)) and dspy_ejemplos.DSPY_DISPONIBLE:
+        import dspy
+
+        historia = io.StringIO()
+        dspy.inspect_history(n=2, file=historia)
+        marca = "In adhering to this structure, your objective is:"
+        historia_texto = historia.getvalue()
+        instruccion = historia_texto.rsplit(marca, 1)[-1].split("User message:", 1)[0]
+        salida.append("Instrucción y campos enviados por DSPy (dspy.inspect_history):")
+        texto = " ".join(instruccion.split())
+        salida.extend(textwrap.wrap(texto, width=84, subsequent_indent="  "))
     return _salida(salida)
 
 
 def dspy_optimizadores(cliente) -> str:
     """tutorial-prompt-engineering-dspy-optimizadores: optimizador y coste."""
     salida = [_titulo("Módulo 11 · DSPy: elegir un optimizador y medir su coste")]
-    salida.append("Conjuntos separados: evals/desarrollo (train), evals/comprobacion (dev),")
-    salida.append("evals/prueba (test). Presupuesto pequeño y registrado en el fixture.")
+    salida.append("Conjuntos: evals/m11-desarrollo.jsonl, evals/m11-comprobacion.jsonl y")
+    salida.append("evals/m11-prueba.jsonl; 12 consultas etiquetadas y distintas en cada uno.")
     ruta = evaluacion.DIRECTORIO_EVALS.parent / "fixtures" / "m11-optimizador-registro.json"
     if not ruta.exists():
-        salida.append("Sin registro congelado: ejecuta scripts/congelar_dspy.py con clave API.")
+        salida.append("Sin registro: ejecuta scripts/congelar_dspy.py con Ollama local.")
         return _salida(salida)
     registro = json.loads(ruta.read_text(encoding="utf-8"))
-    salida.append(f"Registro histórico de una ejecución anterior ({registro.get('fecha', '?')}):")
-    salida.append("La compilación registrada no usaba dev como valset; no verifica el ajuste actual.")
-    salida.append(f"  optimizador: {registro.get('optimizador')}")
-    salida.append(f"  presupuesto: {registro.get('llamadas')} llamadas · "
-                  f"{registro.get('tokens_entrada', '?')} tok entrada · {registro.get('tokens_salida', '?')} tok salida")
-    salida.append(f"  métrica antes: {registro.get('metrica_antes')} · después: {registro.get('metrica_despues')}")
-    salida.append(f"  errores observados: {registro.get('errores', 0)}")
-    salida.append("No se afirma mejora universal: se comparan métricas, errores y llamadas.")
+    salida.append(f"Modelo: {registro.get('modelo')} · medido el {registro.get('fecha', '?')}")
+    salida.append("")
+    salida.append(f"{'conjunto':<14}{'base':>6}{'compilado':>12}{'errores':>10}")
+    metricas = registro.get("metricas", {})
+    errores = registro.get("errores", {})
+    for grupo, etiqueta in (("comprobacion", "comprobación"), ("prueba", "prueba")):
+        fallos = sum(len(errores.get(grupo + sufijo, [])) for sufijo in ("_base", "_compilado"))
+        salida.append(
+            f"{etiqueta:<14}{metricas.get(grupo + '_base', 0):>6.2f}"
+            f"{metricas.get(grupo + '_compilado', 0):>12.2f}{fallos:>10}"
+        )
+    mejora = metricas.get("comprobacion_compilado", 0) > metricas.get("comprobacion_base", 0)
+    salida.append("Decisión: conservar el compilado, mejora en comprobación" if mejora else
+                  "Decisión: conservar el programa base, el compilado no mejora en comprobación")
+    salida.append(f"Búsqueda: {registro.get('segundos_busqueda', '?')} s · "
+                  f"{registro.get('llamadas_busqueda', '?')} llamadas")
+    salida.append(f"Ejecución total: {registro.get('segundos_total', '?')} s")
+    salida.append("")
+    instruccion = " ".join(str(registro.get("instruccion_compilada", "")).split())
+    igual = instruccion == " ".join(str(registro.get("instruccion_base", "")).split())
+    salida.append(f"Instrucción compilada ({'igual que la base' if igual else 'distinta de la base'}):")
+    salida.extend(f"  {linea}" for linea in textwrap.wrap(instruccion, width=84) or ["(vacía)"])
+    demos_elegidas = registro.get("ejemplos_elegidos", [])
+    salida.append(f"Ejemplos elegidos: {len(demos_elegidas)}")
+    for ejemplo in demos_elegidas:
+        salida.extend(f"  {linea}" for linea in textwrap.wrap(ejemplo["consulta"], width=84))
+        salida.append(f"  decision={ejemplo['decision']} · categoria={ejemplo['categoria']}")
     return _salida(salida)
 
 
-def prompt_registry(cliente) -> str:
+def prompt_registry(cliente, consulta: str | None = None, documento: str | None = None) -> str:
     """tutorial-prompt-engineering-prompt-registry-langsmith: versionar."""
     salida = [_titulo("Módulo 11 · Registro local de prompts: recuperar la versión usada")]
     salida.append(prompts.registro().strip())
     v1 = prompts.cargar("decision-v1").splitlines()
     v2 = prompts.cargar("decision-v2").splitlines()
     diff = list(difflib.unified_diff(v1, v2, "decision-v1", "decision-v2", lineterm="", n=0))
-    salida.append("Cambio entre versiones (la frase modificada):")
+    salida.append("Diff: tres cambios de contenido (cita literal, versión de política y abstención):")
     for linea in diff[2:]:
-        salida.append(f"  {linea}")
-    caso = _caso("desarrollo", "d1")
-    docs = _documentos_para(caso)
-    origen = "respuesta de fixture histórica; no se llama a la API" if isinstance(cliente, ClienteFixture) else "respuesta de la API"
-    for version in ("v1", "v2"):
-        developer = _developer(prompts.cargar(f"decision-{version}"), "\n\n".join(docs))
-        peticion = _peticion(developer, _consulta_con_datos(caso), "decision-brujula", f"m8-desarrollo-d1-{version}")
-        resultado = cliente.llamar(peticion, fixture=f"m8-desarrollo-d1-{version}")
-        objeto = resultado.objeto or {}
-        salida.append(
-            f"{version} (commit {prompts.commit_de(f'decision-{version}')}; "
-            f"sha {_hash(prompts.cargar(f'decision-{version}'))})"
-        )
-        salida.append(f"  origen: {origen}")
-        salida.append(f"  {objeto.get('decision')} · cita: {str(objeto.get('cita', ''))[:60]}")
-    salida.append("El commit y el hash permiten recuperar la instrucción asociada a cada salida.")
+        fragmentos = textwrap.wrap(linea, width=88, subsequent_indent="    ")
+        salida.extend(f"  {fragmento}" for fragmento in fragmentos)
+    casos = [
+        (
+            "devolución con datos",
+            "Compré las Botas Aneto en tienda el 10 de enero (entrega el mismo día) "
+            "y no las he usado; siguen en su embalaje original. Hoy es 20 de enero. "
+            "¿Pueden aceptar la devolución?",
+            "Brújula · Política de devoluciones (Versión 1). "
+            "1. Plazo general: Los clientes pueden devolver cualquier producto de "
+            "montaña comprado en tienda o en la web en un plazo de 30 días naturales "
+            "desde la fecha de entrega. 2. Estado del producto: El artículo debe "
+            "encontrarse sin usar y dentro de su embalaje original.",
+        ),
+        (
+            "precio ausente",
+            "¿Cuánto cuesta el seguro ampliado para un paquete de más de 300 euros?",
+            "Presupuesto ficticio: Norte Express ofrece seguro ampliado para paquetes "
+            "de más de 300 euros. El documento no indica su precio.",
+        ),
+    ]
+    caso_indicado = consulta is not None or documento is not None
+    if caso_indicado:
+        if not consulta or not documento:
+            raise ErrorBrujula("indica --consulta y --documento juntos")
+        casos = [("caso indicado", consulta, documento)]
+    origen = "respuesta local de Ollama" if isinstance(cliente, ClienteOllama) else (
+        "respuesta de la API" if isinstance(cliente, ClienteOpenAI)
+        else "fixture histórica; no se llama al modelo"
+    )
+    if isinstance(cliente, ClienteFixture):
+        if caso_indicado:
+            raise ErrorBrujula("las consultas propias requieren --proveedor ollama")
+        casos = casos[:1]
+    for numero, (nombre, consulta_caso, documento_caso) in enumerate(casos, start=1):
+        salida.append(f"Caso {numero}: {nombre}")
+        for prefijo, contenido in (("Consulta: ", consulta_caso), ("Documento: ", documento_caso)):
+            lineas = textwrap.wrap(contenido, width=92 - len(prefijo))
+            if lineas:
+                salida.append(prefijo + lineas[0])
+                salida.extend(f"  {linea}" for linea in lineas[1:])
+        for version in ("v1", "v2"):
+            prompt = prompts.cargar(f"decision-{version}")
+            developer = _developer(prompt, documento_caso)
+            peticion = _peticion(
+                developer, consulta_caso, "decision-brujula",
+                f"m8-desarrollo-d1-{version}",
+                modelo=getattr(cliente, "modelo", MODELO_DEFECTO),
+            )
+            fixture = f"m8-desarrollo-d1-{version}" if numero == 1 else None
+            resultado = cliente.llamar(peticion, fixture=fixture)
+            objeto = resultado.objeto or {}
+            salida.append(
+                f"{version} (commit {prompts.commit_de(f'decision-{version}')}; "
+                f"sha {_hash(prompt)})"
+            )
+            salida.append(f"  origen: {origen}")
+            cita = str(objeto.get("cita", ""))
+            decision_cita = f"  decision={objeto.get('decision')} · cita={cita}"
+            salida.extend(textwrap.wrap(
+                decision_cita,
+                width=ANCHO,
+                subsequent_indent="    ",
+                break_long_words=False,
+                break_on_hyphens=False,
+            ) or [decision_cita])
+            if objeto.get("respuesta"):
+                respuesta = f"  respuesta={objeto['respuesta']}"
+                salida.extend(textwrap.wrap(
+                    respuesta,
+                    width=ANCHO,
+                    subsequent_indent="    ",
+                    break_long_words=False,
+                    break_on_hyphens=False,
+                ) or [respuesta])
+    salida.append("El commit y el hash identifican el texto asociado a cada respuesta.")
     return _salida(salida)
 
 

@@ -31,6 +31,17 @@ def registro() -> str:
     return ruta.read_text(encoding="utf-8") if ruta.exists() else ""
 
 
+def _commit_registrado(nombre: str) -> str:
+    """Lee el commit documentado cuando la copia de trabajo no incluye Git."""
+    for linea in registro().splitlines():
+        if not linea.startswith("|"):
+            continue
+        columnas = [columna.strip() for columna in linea.strip().strip("|").split("|")]
+        if len(columnas) >= 5 and columnas[0] == nombre:
+            return columnas[-1] or "sin commit"
+    return "sin commit"
+
+
 def commit_de(nombre: str) -> str:
     """Devuelve el último commit limpio de una versión de prompt local."""
     ruta = DIRECTORIO_PROMPTS / f"{nombre}.md"
@@ -51,13 +62,13 @@ def commit_de(nombre: str) -> str:
         if cambios.returncode == 1:
             return "cambios sin commit"
         if cambios.returncode != 0:
-            return "sin commit"
+            return _commit_registrado(nombre)
         resultado = subprocess.run(
             ["git", "-C", raiz, "log", "-1", "--format=%h", "HEAD", "--", relativa],
             check=True,
             capture_output=True,
             text=True,
         )
-        return resultado.stdout.strip() or "sin commit"
+        return resultado.stdout.strip() or _commit_registrado(nombre)
     except (OSError, subprocess.SubprocessError, ValueError):
-        return "sin commit"
+        return _commit_registrado(nombre)
